@@ -522,3 +522,49 @@ Of course, Robert. The purple accents are now blue. To be thorough, I scanned ev
 **Left as is:** Janet's purple outfit and de Beauvoir's purple top. Those are character colors rather than accents, and Janet's costume is part of what makes her recognizable. I can make them blue too if you want.
 
 I checked the landing screen, a narrated quote and Module 3 in Chrome, with no console errors. A rescan found no purple left except those two costumes. `CLAUDE.md` records this as design decision 70, and this exchange is in `chatlogs.md`. Nothing is committed yet.
+
+---
+
+## Entry 9
+
+**Prompt received:** 2026-12-17 13:38:22 CST (UTC-06:00)
+
+### Prompt (verbatim)
+
+````text
+The purpose of this prompt is to fix some bugs with the works cited page. The scroll bar and X button do not currently work. Also ensure that this updated version of the works cited is live on the website.
+
+Works Cited
+Arhip, Rodica. Interview. Conducted by Robert Stephan Danciu, 14 Dec. 2026.
+Dann, Christopher. Personal interview with the author. 15 Dec. 2026.
+
+Nietzsche, Friedrich. Gay Science. Compiled by Kate Lorber-Crittenden, 1901.
+
+De Beauvoir, Simone. "The Second Sex." 1952. Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden.
+Everything Everywhere All at Once. Directed by Daniel Kwan and Daniel Scheinhart, 2022. Swank, www.swank.com. Accessed 1 Dec. 2026.
+Fanon, Frantz. "Black Skin, White Masks." 2008. Readings on Identity + Philosophy, compiled by Kate Lorber Crittenden.
+Get out. Directed by Jordan Peele, 2017. Swank, Movie and TV Show Licensing from Swank Motion Pictures, https://www.swank.com. Accessed 10 Dec. 2026.
+The Good Place. Directed by Michael Schur, 2016. Amazon Prime Video, www.google.com/goto?url=CAESVgHEIkXX-8Z2Ib4S_gsA_Rfk_a_9hRFGTT9YrW_KvFM5aldeT1Rhuy39OkIWI1Gy8Lhhz81RDQpfpkheY4FbDxdj0Mr_rFzpQfdtkqW2xKbiPvnTn0eP&gsessionid=YPrePY9WbGQcBNom8-tgekElJ8XA_S-sJcSAjfcHmSTBNG-FdDmLKg. Accessed 17 Dec. 2026.
+Hooks, Bell. "Feminism Is for Everybody." 2000. Readings on Identity + Philosophy, by Kate Lorber-Crittenden.
+West, Cornel. "Race Matters." 2001. Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden.
+Camus, Albert. "The Myth of Sisyphus." Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden.
+Sartre, Jean-Philippe. "Existentialism from Dostoyevsky to Sartre." 1989. Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden.
+````
+
+**Response given:** 2026-12-17 13:42:47 CST (UTC-06:00)
+
+### Response (verbatim)
+
+Of course, Robert. The Works Cited dialog is fixed and your updated list is live at https://rsdanciu.github.io/mol-final-robert-charlie/.
+
+**The bug:** the dialog sits inside the app layer, which is set to let clicks pass through to the 3D scene. The dialog inherited that setting, so clicks and scrolling went straight through it to the page behind. That's why the X, the scrollbar and even the mouse wheel did nothing. It now takes its own clicks, and its list scrolls inside it.
+
+**Your list:** the two new entries, Camus and Sartre, are added exactly as written and in your order. I built them from your prompt by script; the other ten entries didn't change. The Sartre entry also fills the gap from before, so Module 1's Sartre quote now shows its citation instead of `[PLACEHOLDER]`.
+
+**Testing**
+- **Locally:** with real mouse input, wheel scrolling, dragging the scrollbar, the X button and clicking outside the dialog all work, with no console errors.
+- **Deployment:** I committed and pushed to `main` ("Prompt 9: fix Works Cited dialog, add Camus and Sartre entries"), and the GitHub Pages deploy succeeded.
+- **Live site:** all 12 entries are there, the wheel scrolls to Sartre at the bottom, and the X closes the dialog.
+- **Your progress:** I only opened the dialog on the live site, so the saved progress in your browser is untouched.
+
+`CLAUDE.md` has the updated works-cited ids and design decision 71. This exchange is logged in `chatlogs.md`, which I pushed as a second commit, so the log on GitHub is current too.
