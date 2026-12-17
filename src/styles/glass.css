@@ -227,6 +227,10 @@
   padding: 0;
   color: var(--text);
   overflow: hidden;
+  /* The dialog lives inside #app, which has pointer-events: none (so empty UI
+     areas pass clicks to the 3D stage). Without this, the dialog inherited it:
+     the close button, scrollbar and mouse wheel did not work. */
+  pointer-events: auto;
 }
 
 .modal[open] {
@@ -252,6 +256,8 @@
 }
 
 .works-cited {
+  min-height: 0; /* lets the list shrink inside the dialog and scroll */
+  overscroll-behavior: contain;
   margin: 0;
   padding: 22px 28px 28px;
   overflow-y: auto;
