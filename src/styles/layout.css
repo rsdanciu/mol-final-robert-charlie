@@ -379,18 +379,32 @@
   width: min(100%, 1100px);
 }
 
-/* Animation / interaction steps: compact panel at the bottom so the 3D stage shows */
-.app[data-mode='scene'] .screen--step {
+/* Animation / interaction / narrated steps: compact panel at the bottom so the 3D stage shows.
+   The empty part of the step screen lets clicks through to the stage (Janet's narration uses them). */
+.app[data-mode='scene'] .screen--step,
+.app[data-mode='narration'] .screen--step {
   justify-content: flex-end;
+  pointer-events: none;
 }
 
-.app[data-mode='scene'] .step-card {
+.app[data-mode='scene'] .screen--step > *,
+.app[data-mode='narration'] .screen--step > * {
+  pointer-events: auto;
+}
+
+.app[data-mode='scene'] .step-card,
+.app[data-mode='narration'] .step-card {
   flex: 0 0 auto;
   max-height: 38vh;
 }
 
-.app[data-mode='scene'] .step-body {
+.app[data-mode='scene'] .step-body,
+.app[data-mode='narration'] .step-body {
   padding: 16px 20px;
+}
+
+.app[data-mode='narration'] .step-body {
+  padding: 10px 12px 10px 18px;
 }
 
 /* ---- Tablet and phone: sidebar becomes a drawer ---- */
@@ -489,7 +503,12 @@
     width: 14px;
   }
 
-  .app[data-mode='scene'] .step-card {
+  .app[data-mode='scene'] .step-card,
+  .app[data-mode='narration'] .step-card {
     max-height: 46vh;
+  }
+
+  .app[data-mode='narration'] .step-body {
+    padding: 8px 8px 8px 12px;
   }
 }

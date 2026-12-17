@@ -29,7 +29,7 @@ Add `?dev=1` to the URL for developer mode (all modules unlocked, step jumper, F
 - **Videos:** `public/assets/videos/` (H.264 MP4, 720p, under 50 MB, encoded with `-movflags +faststart`)
   - posters: `public/assets/videos/posters/`
   - captions (`.vtt`): `public/assets/videos/captions/`
-- **Code:** `src/` (see the file map in `CLAUDE.md`)
+- **Code:** `src/` (see the file map in `CLAUDE.md`). Janet's narration (quote, analysis and janet steps) is in `src/narration/`.
 
 ## Deploying to GitHub Pages
 

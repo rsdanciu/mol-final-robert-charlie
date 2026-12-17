@@ -1,0 +1,201 @@
+import { isPlaceholder, PLACEHOLDER } from '../core/config.js';
+
+/**
+ * Turns a step's text into Janet's script: short "parts" that she reveals one
+ * at a time, so a long analysis never appears as one big block.
+ *
+ * Splitting rules (automatic, so the JSON needs no special markup):
+ *  - A blank line (new paragraph) always starts a new part.
+ *  - Inside a paragraph, whole sentences are packed into parts of at most
+ *    MAX_PART_WORDS words. A longer sentence is cut into near-equal pieces,
+ *    at a comma, semicolon, colon or dash when one is close to the cut.
+ *  - A single newline stays a line break inside its part.
+ * Formatting is the same as everywhere else: *italic*, **bold**, \* for a
+ * literal asterisk (see src/core/format.js).
+ *
+ * The words are never changed. Quotes get typographic quotation marks around
+ * the whole quotation, and the citation (works-cited entry and location)
+ * appears as a caption under the last part, as on the old quote card.
+ */
+export const MAX_PART_WORDS = 40;
+
+/** Interface labels shown on the text panel and the step card (UI, not content). */
+export const KIND_LABELS = Object.freeze({ quote: 'Quote', analysis: 'Analysis', janet: 'Janet' });
+
+const STAR = '\u0000';
+const BOLD_ON = '\u0001';
+const BOLD_OFF = '\u0002';
+const ITALIC_ON = '\u0003';
+const ITALIC_OFF = '\u0004';
+
+/**
+ * @typedef {{ text: string, italic: boolean, bold: boolean }} Run
+ * @typedef {{ runs: Run[] } | { br: true }} Token   a word (one or more styled runs) or a line break
+ * @typedef {{ words: Token[], caption: Token[] | null, plain: string }} Part
+ */
+
+/** Paragraphs of tokens, with the same markup rules as formatBlocks/formatInline. */
+export function parseRich(value) {
+  return String(value ?? '')
+    .replace(/\r\n/g, '\n')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map(parseParagraph);
+}
+
+function parseParagraph(text) {
+  const marked = text
+    .replace(/\\\*/g, STAR)
+    .replace(/\*\*(.+?)\*\*/gs, `${BOLD_ON}$1${BOLD_OFF}`)
+    .replace(/\*(.+?)\*/gs, `${ITALIC_ON}$1${ITALIC_OFF}`);
+  const tokens = [];
+  let bold = false;
+  let italic = false;
+  let word = null;
+  const flush = () => {
+    if (word) tokens.push(word);
+    word = null;
+  };
+  for (const ch of marked) {
+    if (ch === BOLD_ON) bold = true;
+    else if (ch === BOLD_OFF) bold = false;
+    else if (ch === ITALIC_ON) italic = true;
+    else if (ch === ITALIC_OFF) italic = false;
+    else if (ch === '\n') {
+      flush();
+      tokens.push({ br: true });
+    } else if (/\s/.test(ch)) flush();
+    else {
+      word ??= { runs: [] };
+      let run = word.runs.at(-1);
+      if (!run || run.bold !== bold || run.italic !== italic) {
+        run = { text: '', bold, italic };
+        word.runs.push(run);
+      }
+      run.text += ch === STAR ? '*' : ch;
+    }
+  }
+  flush();
+  return tokens;
+}
+
+export const wordText = (token) => (token.br ? '' : token.runs.map((r) => r.text).join(''));
+const countWords = (tokens) => tokens.reduce((n, t) => n + (t.br ? 0 : 1), 0);
+
+/** Splits one paragraph into parts of at most `max` words (see the rules above). */
+export function splitParagraph(tokens, max = MAX_PART_WORDS) {
+  const sentences = [];
+  let current = [];
+  for (const token of tokens) {
+    current.push(token);
+    if (!token.br && /[.!?…]["'”’)\]]*$/.test(wordText(token))) {
+      sentences.push(current);
+      current = [];
+    }
+  }
+  if (current.length) sentences.push(current);
+
+  const parts = [];
+  let part = [];
+  for (const piece of sentences.flatMap((s) => splitLong(s, max))) {
+    if (part.length && countWords(part) + countWords(piece) > max) {
+      parts.push(part);
+      part = [];
+    }
+    part.push(...piece);
+  }
+  if (part.length) parts.push(part);
+  return parts.map(trimBreaks).filter((p) => countWords(p) > 0);
+}
+
+function splitLong(sentence, max) {
+  const total = countWords(sentence);
+  if (total <= max) return [sentence];
+  const pieces = Math.ceil(total / max);
+  const wordAt = []; // token index of the n-th word
+  sentence.forEach((t, i) => {
+    if (!t.br) wordAt.push(i);
+  });
+  const cuts = [];
+  for (let k = 1; k < pieces; k++) {
+    let cut = Math.round((total * k) / pieces); // number of words before the cut
+    for (let d = 0; d <= 4; d++) {
+      const options = [cut + d, cut - d].filter((n) => n > (cuts.at(-1) ?? 0) && n < total);
+      const hit = options.find((n) => /[,;:—–-]["'”’)]*$/.test(wordText(sentence[wordAt[n - 1]])));
+      if (hit) {
+        cut = hit;
+        break;
+      }
+    }
+    cuts.push(cut);
+  }
+  const result = [];
+  let start = 0;
+  for (const cut of [...cuts, total]) {
+    const from = start === 0 ? 0 : wordAt[start];
+    const to = cut === total ? sentence.length : wordAt[cut];
+    result.push(sentence.slice(from, to));
+    start = cut;
+  }
+  return result;
+}
+
+function trimBreaks(tokens) {
+  let a = 0;
+  let b = tokens.length;
+  while (a < b && tokens[a].br) a++;
+  while (b > a && tokens[b - 1].br) b--;
+  return tokens.slice(a, b);
+}
+
+export function plainText(tokens) {
+  return tokens
+    .map((t) => (t.br ? '\n' : wordText(t)))
+    .join(' ')
+    .replace(/ ?\n ?/g, ' ')
+    .trim();
+}
+
+/**
+ * The script for a narrated step ("quote", "analysis" or "janet").
+ * @returns {{ kind: string, label: string, parts: Part[] }}
+ */
+export function buildScript(step, { sourcesById, dev = false } = {}) {
+  const kind = step.type;
+  const source = kind === 'quote' ? step.text : step.body;
+  const paragraphs = parseRich(isPlaceholder(source) ? PLACEHOLDER : source);
+  const parts = paragraphs.flatMap((p) => splitParagraph(p)).map((words) => ({ words, caption: null, plain: '' }));
+  if (parts.length === 0) parts.push({ words: parseRich(PLACEHOLDER)[0], caption: null, plain: '' });
+
+  if (kind === 'quote') {
+    addMark(parts[0].words.find((t) => !t.br), '“', 'start');
+    addMark(parts.at(-1).words.findLast((t) => !t.br), '”', 'end');
+    parts.at(-1).caption = citation(step, sourcesById, dev);
+  }
+  for (const part of parts) {
+    part.plain = plainText(part.words) + (part.caption ? ` ${plainText(part.caption)}` : '');
+  }
+  return { kind, label: KIND_LABELS[kind] ?? kind, parts };
+}
+
+function addMark(word, mark, where) {
+  if (!word) return;
+  const run = where === 'start' ? word.runs[0] : word.runs.at(-1);
+  if (where === 'start') run.text = mark + run.text;
+  else run.text += mark;
+}
+
+/** "— <works-cited entry> · <location>", like the caption of the quote card. */
+function citation(step, sourcesById, dev) {
+  const source = sourcesById?.get(step.sourceId);
+  const location = String(step.location ?? '').trim();
+  let entry;
+  if (source) entry = parseRich(String(source.mla ?? '').replace(/\s*\n+\s*/g, ' '))[0] ?? [];
+  else if (dev) entry = parseRich(`Missing works-cited entry "${step.sourceId}"`)[0];
+  else entry = [];
+  const mark = (text) => ({ runs: [{ text, italic: false, bold: false }] });
+  const caption = entry.length ? [mark('—'), ...entry] : [];
+  if (location) caption.push(...(caption.length ? [mark('·')] : []), ...parseRich(location)[0]);
+  return caption.length ? caption : null;
+}

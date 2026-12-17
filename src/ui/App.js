@@ -1,7 +1,7 @@
 import { Emitter } from '../core/emitter.js';
 import { h, icon } from '../core/dom.js';
 import { formatBlocks, formatInline, stripMarkup } from '../core/format.js';
-import { renderStep, STEP_HINTS, STEP_MODES } from './steps/index.js';
+import { renderStep, STEP_HINTS, stepMode } from './steps/index.js';
 import { ModuleNav } from './ModuleNav.js';
 import { WorksCited } from './WorksCited.js';
 
@@ -88,7 +88,7 @@ export class App extends Emitter {
     }
     this.#closeStep();
     this.current = { mi, si };
-    this.#setScreen('step', STEP_MODES[step.type] ?? 'reading');
+    this.#setScreen('step', stepMode(step, this.stage));
     this.stepCard.dataset.type = step.type;
     this.stepBody.replaceChildren();
     this.stepBody.scrollTop = 0;
@@ -336,7 +336,7 @@ export class App extends Emitter {
       const top = this.topbar.getBoundingClientRect().bottom;
       const left = this.wide.matches && screen !== 'landing' ? this.sidebar.getBoundingClientRect().right : 0;
       const bottom =
-        screen === 'step' && this.root.dataset.mode === 'scene'
+        screen === 'step' && ['scene', 'narration'].includes(this.root.dataset.mode)
           ? Math.max(0, window.innerHeight - this.stepCard.getBoundingClientRect().top)
           : 0;
       this.stage.setViewInset({ left, top, bottom });

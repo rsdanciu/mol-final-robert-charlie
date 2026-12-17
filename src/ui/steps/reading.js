@@ -2,7 +2,8 @@ import { h } from '../../core/dom.js';
 import { formatBlocks, formatInline } from '../../core/format.js';
 
 /**
- * "text", "analysis" and "quote" steps.
+ * "text" steps, and the plain reading card that "quote", "analysis" and "janet"
+ * steps fall back to without WebGL (they are normally narrated by Janet).
  *
  * Completion rule: the step completes once its content has been scrolled to
  * the end. If everything already fits on screen, it completes right away.
@@ -13,6 +14,12 @@ export function renderText({ step, container, complete }) {
 }
 
 export function renderQuote({ step, container, complete, sourcesById, dev }) {
+  container.append(quoteFigure({ step, sourcesById, dev }));
+  return watchReadThrough(container, complete);
+}
+
+/** The quote with its works-cited entry and location (also used as the narrated quote's full text). */
+export function quoteFigure({ step, sourcesById, dev }) {
   const source = sourcesById.get(step.sourceId);
   // A missing source is logged as a console error at startup (validate.js);
   // only dev mode also shows it on the page.
@@ -21,15 +28,12 @@ export function renderQuote({ step, container, complete, sourcesById, dev }) {
     : dev
       ? h('span', { class: 'quote__missing' }, `Missing works-cited entry "${step.sourceId}"`)
       : null;
-  container.append(
-    h(
-      'figure',
-      { class: 'quote' },
-      h('blockquote', { class: 'quote__text', html: formatBlocks(step.text) }),
-      h('figcaption', { class: 'quote__caption' }, cite, h('span', { class: 'quote__location' }, String(step.location ?? ''))),
-    ),
+  return h(
+    'figure',
+    { class: 'quote' },
+    h('blockquote', { class: 'quote__text', html: formatBlocks(step.text) }),
+    h('figcaption', { class: 'quote__caption' }, cite, h('span', { class: 'quote__location' }, String(step.location ?? ''))),
   );
-  return watchReadThrough(container, complete);
 }
 
 /** Calls `complete` once `scroller` has been scrolled to (near) the bottom. */

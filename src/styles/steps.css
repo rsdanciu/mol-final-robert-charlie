@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Step content: text, quote, video, quiz, scene panels, action buttons, dev tools
+   Step content: text, quote, narration, video, quiz, scene panels, action buttons, dev tools
    ========================================================================== */
 
 /* ---- Text ---- */
@@ -74,6 +74,77 @@
 
 .quote__missing {
   color: var(--danger);
+}
+
+/* ---- Narration (Janet presents quote, analysis and janet steps) ---- */
+
+.narration__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.narration__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.narration__chip {
+  padding: 5px 11px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: rgba(138, 180, 255, 0.16);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.narration__chip--quote {
+  background: rgba(195, 168, 255, 0.2);
+}
+
+.narration__chip--janet {
+  background: rgba(226, 168, 255, 0.24);
+}
+
+.narration__count {
+  color: var(--text-dim);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.narration__actions,
+.narration__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.narration__buttons .action-btn {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.narration__transcript {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--glass-edge);
+}
+
+@media (max-width: 767px) {
+  .narration__info {
+    gap: 8px;
+  }
+
+  .narration__buttons .action-btn__key {
+    display: none; /* no keyboard on most phones */
+  }
 }
 
 /* ---- Video ---- */
@@ -418,11 +489,11 @@
   color: var(--danger);
 }
 
+/* Phones: under the top bar, clear of the step controls at the bottom */
 @media (max-width: 767px) {
   .dev-panel {
-    top: auto;
+    top: 62px;
     right: 10px;
-    bottom: 96px;
     width: min(320px, calc(100vw - 20px));
   }
 }

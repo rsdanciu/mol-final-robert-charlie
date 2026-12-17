@@ -246,3 +246,54 @@ I went through the whole course in Chrome, including passing, failing and retaki
 5. **No step uses the two test scenes from the first prompt anymore.** I kept their code as a reference for the swordfight.
 
 Nothing is committed yet.
+
+---
+
+## Entry 4
+
+**Prompt received:** 2026-12-17 12:29:55 CST (UTC-06:00)
+
+### Prompt (verbatim)
+
+````text
+The purpose of this prompt is to create a cool way to display our analysis and commentary. I want to use Janet, from the Good Place, as a sort of narrator of all of our information. 
+
+Reword the Janet animated character to make her look slightly more realistic. Do not go for exact replication but make her somewhat recognizable.
+Janet should appear at every quote and analysis step in all modules. She should be able to traverse the screen. I want you to make global handling that will allow Janet to introduce all of our quotes and analysis. She should go around the screen and the text should come up piece by piece. This is to reduce the amount of big blocks of text that are revealed at once. The effect I am going for is a three.js text-reveal. Please think of the best way to make a cool interactive animation with Janet. 
+At one point I want to incorporate some analysis of Janet’s story and combine it with some information from the interview. Please ensure that this is possible by adding handling for a Janet specific portion of a content tab.
+````
+
+**Response given:** 2026-12-17 12:47:43 CST (UTC-06:00)
+
+### Response (verbatim)
+
+Of course, Robert. Janet now narrates every quote and analysis step in every module, revealing the text piece by piece in Three.js. Nothing in the content files changed; all of your text is still `[PLACEHOLDER]`.
+
+**Janet**
+- There was no Janet figure yet, so I made one on the shared rig. She has a purple vest with buttons over a white blouse and collar, a darker skirt, dark hair gathered back, and a cartoon face with brows, a nose and a smile. She stands with her hands clasped.
+- She's recognizable but not a copy. I picked her costume colors from memory, so compare them to a picture and change them in `src/characters/characters.js`. Her skin is the same neutral grey as the other figures, because how figures are represented is your call.
+
+**How narration works**
+1. The text is split into short parts automatically. Each paragraph starts a new part, and long paragraphs are cut between sentences at about 40 words or fewer. The words themselves never change.
+2. For each part, Janet crosses to the other side of the screen, walking one time and teleporting with sparkles the next. She waves the first time she appears, then turns and opens her arm toward the text.
+3. The words appear one at a time, each rising out of a blur and glow with a few sparkles. It's real Three.js: one shader-driven mesh per part, at 72 FPS in my tests.
+4. You move on with **Continue**, the → key, or a click anywhere on the stage. A click first finishes whatever is still animating. **Previous** (or ←) goes back a part. Clicking Janet makes her wave or twirl.
+5. She stays on stage from a quote into its analysis, and vanishes on other steps.
+
+**Janet-specific portion:** there's a new step type, `janet` with a `body` field, for your section on Janet's story and the interview. It works like an analysis step, but Janet stands in a spotlight. I didn't add one to any module, since where it goes is your decision. To add one, insert a step with `"type": "janet"` and `"body"`, then renumber `order`.
+
+**Also included**
+- **Show text** opens the full text as normal page text.
+- Each part is read out to screen readers.
+- With reduced motion turned on, parts fade in without movement.
+- On phones, Janet stands small at the bottom with the text above her.
+- Without WebGL, these steps show the plain reading card.
+
+**Fixes along the way**
+- Clicks on empty parts of the stage were being blocked by the step screen; they now get through.
+- The dev panel's draw count now covers the whole frame.
+- On phones, the dev panel sits at the top so it doesn't cover the controls.
+
+I tested it in Chrome with temporary filler text in the browser's memory only. I checked walking, teleporting, the reveal, clicks, the keyboard, the full-text view, the spotlight, leaving to a video, the phone layout, and memory after 12 rounds of navigation. There were no console errors. I couldn't check reduced motion or the no-WebGL fallback in the browser.
+
+`CLAUDE.md` has a new narration section (10a) and design decisions 40 to 50, and this exchange is in `chatlogs.md`. Nothing is committed yet.

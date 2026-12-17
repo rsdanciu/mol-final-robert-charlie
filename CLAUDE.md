@@ -26,7 +26,7 @@ These come from Robert's original prompt and override everything else, including
 
 ## 2. Overview
 
-An interactive "orientation" web app shaped like a job-orientation course: ordered **modules** made of **steps** (text, quote, analysis, video, animation, interaction, quiz), each step gated by a completion rule, with a live Three.js scene behind glassmorphism menus. Content lives entirely in JSON; code supplies the experience.
+An interactive "orientation" web app shaped like a job-orientation course: ordered **modules** made of **steps** (text, quote, analysis, janet, video, animation, interaction, quiz), each step gated by a completion rule, with a live Three.js scene behind glassmorphism menus. **Janet** (*The Good Place*) narrates every quote, analysis and janet step: she moves around the stage while the text appears word by word in WebGL (section 10a). Content lives entirely in JSON; code supplies the experience.
 
 ---
 
@@ -70,16 +70,18 @@ src/
   content/     loader.js (fetch all JSON) · validate.js (schema rules shared with CI)
   state/       progress.js (completion, unlock rules, localStorage)
   three/       Stage.js (renderer, loop, pausing, camera, insets) · environment.js · textures.js
-  characters/  rig.js (shared figure) · characters.js (7 definitions) · Character.js (mixer, play())
+  characters/  rig.js (shared figure + optional detail styles) · characters.js (8 definitions) · Character.js (mixer, play())
                label.js (floating name label) · props.js (sword)
   animation/   moves.js (move library) · clips.js (move → AnimationClip) · Timeline.js
-               moves.dev.js (TEST ONLY moves)
+               moves.janet.js (Janet's idle, walk, present, wave) · moves.dev.js (TEST ONLY moves)
+  narration/   script.js (text → parts) · TextPanel.js (WebGL word reveal) · Sparkles.js
+               Narrator.js (Janet on stage, layout, NarrationSession)
   input/       InputManager.js (keys + on-screen buttons → named actions)
   scenes/      registry.js (contract) · index.js (every registered id)
                animations/devRigShowcase.js (TEST) · interactions/devInputTest.js (TEST)
   ui/          App.js (screens, navigation, gating, hash, insets) · ModuleNav.js · WorksCited.js
                VideoPlayer.js · DevTools.js (dev only, lazy-loaded)
-               steps/ index.js (dispatch, modes, hints) · reading.js · video.js · scene.js · quiz.js
+               steps/ index.js (dispatch, modes, hints) · reading.js · narration.js · video.js · scene.js · quiz.js
   styles/      base.css (tokens, layers) · glass.css · layout.css · steps.css
 ```
 
@@ -102,8 +104,9 @@ All text lives in `public/json/` and is fetched through `BASE_URL` with `cache: 
 | type | fields | completion rule |
 | --- | --- | --- |
 | `text` | `body` | scrolled to the end (immediately if it fits) |
-| `quote` | `text`, `sourceId` (→ works-cited id), `location` (page number, or timestamp for film/TV) | same as text |
-| `analysis` | `body` | same as text |
+| `quote` | `text`, `sourceId` (→ works-cited id), `location` (page number, or timestamp for film/TV) | narrated by Janet: every part shown, or the full text read to the end |
+| `analysis` | `body` | same as quote |
+| `janet` | `body` | same as quote; Janet stands in a spotlight. For the authors' portion on Janet's story combined with the interview: place it anywhere in a module (e.g. after a segment) |
 | `video` | `file`, `poster`, `captions` (.vtt), `mustWatch` (true/false) | `mustWatch: true` → video ended; `false` → on open |
 | `animation` | `animationId` (registered in `src/scenes/index.js`) | the animation finishes |
 | `interaction` | `interactionId` (registered in `src/scenes/index.js`) | the interaction calls `complete()` |
@@ -175,9 +178,10 @@ How to add a module: add it to `modules.json` → create `modules/<id>.json` and
 - **Pause reasons:** `'hidden'` (tab hidden, `visibilitychange`), `'video'`, `'context'` (WebGL context lost → resumes when restored). The loop runs only when no reason is active, so systems never undo each other.
 - **Pixel ratio:** `min(devicePixelRatio, 2)`, re-applied on every resize (monitor changes).
 - **Frame limiter (target 60):** a display frame is skipped only if less than 66% of the 16.7 ms target has passed. Result: 60–90 Hz displays render every frame (no judder), 120 Hz → 60 fps, 144 Hz → 72 fps (even pacing beats an exact 60 with uneven frames). `dt` is clamped to 0.1 s and reset after pauses.
-- **Measured (desktop, 144 Hz):** 72 fps, 0.4–0.9 ms CPU per frame, 148 draw calls with all 7 characters.
+- **Measured (desktop, 144 Hz):** 72 fps, 0.4–0.9 ms CPU per frame, 148 draw calls with all 7 characters; narration (Janet + text + sparkles) 72 fps, about 0.4 ms CPU, 48 draw calls. `renderer.info` is reset once per frame (scene + overlay passes), so the dev counter shows the whole frame.
+- **Overlay:** `stage.overlay` + `stage.overlayCamera` (orthographic, CSS pixels, y up) draw after the scene. `stage.viewRect`, `stage.layoutCamera()` (the camera as it will be once easing ends), `screenToFloor(x, y)` and `projectToScreen(point)` place 3D figures relative to screen layout. The stage emits `'view'` when the window or the uncovered area changes.
 - **Camera:** scenes call `stage.setCameraPose({ position, target, fov }, seconds)`; leaving a scene step eases back to `DEFAULT_CAMERA`. Gentle idle drift (off with `prefers-reduced-motion`).
-- **View insets:** `App` reports which window areas are covered by UI (top bar, desktop sidebar, bottom card in scene mode); the stage shifts the projection (`setViewOffset`) so 3D content is framed in the visible area, and widens the FOV when the visible area is narrower than 16:10 (phones in portrait still see every character).
+- **View insets:** `App` reports which window areas are covered by UI (top bar, desktop sidebar, bottom card in scene and narration modes); the stage shifts the projection (`setViewOffset`) so 3D content is framed in the visible area, and widens the FOV when the visible area is narrower than 16:10 (phones in portrait still see every character).
 - **No WebGL:** `NullStage` stand-in; text/video steps still work, scene steps show a notice and count as complete.
 - **Environment (`environment.js`):** dark navy background + fog, hemisphere/key/rim lights, glowing floor disc and ring, 5 additive glow orbs, 220 drifting particles. The orbs exist so the frosted-glass panels have color to blur. Blob shadows instead of real-time shadow maps (cheaper, stylized).
 
@@ -187,8 +191,9 @@ How to add a module: add it to `modules.json` → create `modules/<id>.json` and
 
 - **One shared figure** (`rig.js`): `root → hips → spine → head`, `spine → upperArmL/R → lowerArmL/R → handL/R (sockets)`, `hips → upperLegL/R → lowerLegL/R`.
 - **Conventions:** figure faces **+Z**; its **left is +X** (`L` joints); every joint's rest rotation is identity (standing, arms down), so clips are rest-relative; joint names are camelCase because three.js animation tracks reserve `.` in node names.
-- **Look:** stylized capsules/spheres, small eyes on the +Z side (shows facing), accent collar and feet, blob shadow. Geometry is cached and shared; each character gets its own materials (so one can flash or fade alone).
-- **Definitions** (`characters.js`): `sartre`, `camus`, `deBeauvoir`, `fanon`, `sisyphus`, `evelyn`, `michael`, each with `label`, `colors` (top, bottom, accent) and `proportions`. **Colors and proportions are arbitrary visual identifiers**, not interpretations, and the figures are abstract, not modeled on real people or actors. **Skin is the same neutral mannequin grey for everyone** on purpose; how each figure is represented is the authors' decision.
+- **Look:** stylized capsules/spheres, small eyes on the +Z side (shows facing), accent collar and feet, blob shadow. **Optional detail styles** (`style` in a definition, see `DEFAULT_STYLE` in rig.js): `hair: 'gathered'`, `skirt: true`, `collar: 'shirt'`, `face: 'detailed'` (eye highlights, brows, nose, smile), `buttons: n`, plus optional colors `sleeves`, `legs`, `shoes`, `collar`, `hair`, `lips`. They only add meshes to existing joints, so every move still plays on every figure. Geometry is cached and shared; each character gets its own materials (so one can flash or fade alone).
+- **Janet** (`janet`, added in prompt 4 as the narrator): the only figure with the detail styles, "somewhat recognizable, not an exact replica" as Robert asked: purple top with buttons over a white blouse and collar, darker skirt, dark hair gathered back, a cartoon face (not a likeness of the actor). Costume colors come from general memory, not a reference image; adjust them in `characters.js`. Her skin stays the shared neutral grey.
+- **Definitions** (`characters.js`): `sartre`, `camus`, `deBeauvoir`, `fanon`, `sisyphus`, `evelyn`, `michael`, `janet`, each with `label`, `colors` (top, bottom, accent) and `proportions`. **Colors and proportions are arbitrary visual identifiers**, not interpretations, and the figures are abstract, not modeled on real people or actors. **Skin is the same neutral mannequin grey for everyone** on purpose; how each figure is represented is the authors' decision.
 - **Floating name label** (`label.js`): HTML pill positioned by `CSS2DRenderer` above the head, bobbing via CSS. No backdrop blur (cheap with many labels). `Character.dispose()` removes the label element explicitly (removing the root alone leaves it on screen).
 - **API:** `createCharacter('sartre')` or `createCharacter({ id, label, colors, proportions })` → `character.root`, `.joints`, `.sockets`, `.play()`, `.stop()`, `.attach(prop, 'handR')`, `.setTimeScale()`, `.update(dt)`, `.dispose()`.
 - **Props** (`props.js`): `createSword()`, grip at the socket origin, blade along +Z, with `userData.base` / `userData.tip` markers for blade-contact checks or trails.
@@ -200,7 +205,7 @@ How to add a module: add it to `modules.json` → create `modules/<id>.json` and
 - **Moves are data** (`moves.js`, `registerMoves({...})`): `{ duration, loop, fade, tracks: { joint: { rot: [[t, [xDeg, yDeg, zDeg], ease?]], pos: [[t, [x, y, z], ease?]] } } }`. Rotations are Euler XYZ degrees from rest; positions are offsets from rest in meters for the default build. Eases: `inOut` (default), `in`, `out`, `linear`, `step`. The axis cheat sheet is at the top of `moves.js`.
 - **Clips** (`clips.js`): each move becomes a `THREE.AnimationClip` per character (cached): rotation keys become quaternions; easing is baked at 30 fps with slerp (three.js quaternion tracks only interpolate linearly); position offsets are scaled by the character's leg length. Unknown joint names warn once.
 - **Playback** (`Character.play(name, { fade, timeScale, weight, startAt, returnTo })`) through the character's own `THREE.AnimationMixer`: loops cross-fade; one-shots return a Promise (resolved `{ finished: true }` at the end or `{ finished: false }` if interrupted) and cross-fade back to the current loop (`returnTo: 'base'`), into another loop (`returnTo: 'moveName'`), or hold the final pose (`returnTo: null`). `await` makes sequencing easy.
-- **Core move:** `idle` (subtle breathing/sway). **Test-only moves:** `moves.dev.js` (`dev-raise-arm-r`, `dev-raise-arm-l`, `dev-squat`); delete once real moves exist. Since the real module structure arrived, no step uses the two test scenes (`dev-rig-showcase`, `dev-input-test`); they stay registered as working references for the sword fight. Sword moves go in their own file (e.g. `moves.sword.js`).
+- **Core move:** `idle` (subtle breathing/sway). **Janet's moves** (`moves.janet.js`): `janet-idle` (hands clasped at the waist, head tilt), `janet-walk` (loop; speed matched to her travel), `janet-present-l` / `-r` (opens an arm toward the text), `janet-wave`. **Test-only moves:** `moves.dev.js` (`dev-raise-arm-r`, `dev-raise-arm-l`, `dev-squat`); delete once real moves exist. Since the real module structure arrived, no step uses the two test scenes (`dev-rig-showcase`, `dev-input-test`); they stay registered as working references for the sword fight. Sword moves go in their own file (e.g. `moves.sword.js`).
 - **Timeline** (`Timeline.js`): `.call(t, fn)`, `.tween(t, length, fn(k), ease)`, `.wait(t)`, `.onComplete(fn)`; drive it from `update(dt)`.
 
 ---
@@ -237,11 +242,26 @@ Contract (`registry.js`): a scene is `factory(ctx) → controller`.
 
 ---
 
+## 10a. Narration: Janet presents quotes and analysis (`src/narration/`, `src/ui/steps/narration.js`)
+
+Global: every `quote`, `analysis` and `janet` step in every module is narrated; no per-step setup.
+
+- **Parts** (`script.js`): the text is split automatically so no big block appears at once. A blank line always starts a new part; inside a paragraph whole sentences are packed into parts of at most `MAX_PART_WORDS` (40); a longer sentence is cut near a comma/semicolon/colon/dash. The words are never changed. Quotes get “ ” around the whole quotation and the citation (works-cited entry · location) under the last part.
+- **Janet's choreography per part** (`Narrator.js`): she travels to a new spot, alternating sides (walks one time, teleports with sparkles the next); on her first appearance she pops in and waves; then she turns toward the text and opens an arm toward it while it appears. Clicking Janet makes her wave or twirl. She stays on stage between consecutive narrated steps (quote → analysis) and vanishes on other steps.
+- **Text reveal** (`TextPanel.js`): each part is drawn once to a canvas with the system fonts; every word is a quad in one mesh; a shader reveals the words in order (rise, blur-to-sharp, accent glow settling to white) over a rounded "glass" bubble drawn with a signed-distance shader; sparkles (`Sparkles.js`) appear at each word. All of it lives in `stage.overlay`, a screen-space scene drawn after the 3D scene.
+- **Layout:** inside `stage.viewRect` (the area not covered by UI). Wide: Janet in a side column, text in the rest. Tall/narrow (phones): Janet small at the bottom, text above. Text shrinks to fit; everything re-fits on resize.
+- **Controls** (compact card at the bottom, mode `narration`): Continue (button, →, or click/tap on the stage: finishes the current movement or reveal first, then goes on; on the last part it becomes "Next step"), Previous (button, ←), and **Show text**, which shows the full text in the card (Janet stays; the stage text hides).
+- **Completion:** the last part has fully appeared, or the full text was opened and scrolled to the end.
+- **Accessibility:** each part is announced through an `aria-live` region; the full text is real HTML; `prefers-reduced-motion` → no walking, sparkles or rising words (parts fade in). Without WebGL these steps fall back to the plain reading card.
+- **Theme:** chip and glow color per kind: quote lavender, analysis blue, janet pink-violet plus a spotlight beam and floor glow on Janet.
+
+---
+
 ## 11. UI, glassmorphism, responsive
 
 - **Layers:** `#stage` (canvas) → `#labels` (CSS2D) → `#app` (UI; empty areas pass pointer events through to the canvas).
 - **Glass** (`.glass`): translucent gradient + `backdrop-filter: blur(18px) saturate(150%)` + light edge + soft shadow. Used only on large panels (top bar, sidebar, step card, nav bar, dialogs), never on small repeated elements, because backdrop blur re-blurs the live canvas every frame. Blur drops to 10px on phones. Solid fallback when `backdrop-filter` is unsupported or `prefers-reduced-transparency` is set.
-- **Screens** (`#app[data-screen]`): `landing` (Begin / Continue / Review), `step`, `complete`. **Step modes** (`data-mode`): `reading` (centered card), `video` (wide card; the 16:9 frame fits the window), `scene` (compact card at the bottom so the 3D shows).
+- **Screens** (`#app[data-screen]`): `landing` (Begin / Continue / Review), `step`, `complete`. **Step modes** (`data-mode`): `reading` (centered card), `video` (wide card; the 16:9 frame fits the window), `scene` (compact card at the bottom so the 3D shows), `narration` (compact control card; Janet and the text use the stage). In `scene` and `narration` modes the empty part of the step screen passes clicks through to the stage.
 - **Layout:** ≥ 1024px: top bar + permanent sidebar (modules labeled only "Module 1", "Module 2", "Module 3", with locked/open/complete states, and the step list of the current module; the full module title appears above the step card). < 1024px: sidebar becomes a drawer (menu button, scrim, Esc closes, `inert` when closed). < 768px: icon-only buttons, smaller labels, tighter spacing, and the top-bar title wraps to two lines instead of being cut off.
 - **Accessibility:** real buttons, 44px touch targets, `:focus-visible` rings, focus moves to the new step's content, `aria-live` announcements, native `<dialog>` for Works Cited (focus kept inside, Esc closes), `prefers-reduced-motion` honored. System font stacks only (no font downloads).
 - **Works Cited:** entries sorted alphabetically (ignoring a leading quote mark or A/An/The), hanging indent, `*titles*` in italics.
@@ -305,8 +325,19 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 37 | An unavailable quiz blocks instead of counting as complete | The 4/5 requirement must not be skippable by a network error; CI keeps broken quiz files off the live site |
 | 38 | `passScore` is in each JSON file; 5 questions and 4 choices are constants (`QUIZ_RULES`) | The authors can see the pass mark next to the questions; the fixed shape is checked in one place |
 | 39 | Module 3 has only its quiz step for now | The sword fight was explicitly deferred; an unregistered interaction would log errors |
+| 40 | Narration is global by step type (`quote`, `analysis`, `janet`) | "Janet should appear at every quote and analysis step"; no JSON changes needed |
+| 41 | Text revealed in WebGL: canvas-drawn words, one quad per word, shader reveal | A true Three.js text reveal with crisp system fonts, no font downloads or extra libraries, one draw call per part |
+| 42 | Parts split automatically (paragraphs, then sentences, max 40 words) | Avoids big blocks without asking the authors for special markup; words are never altered |
+| 43 | User-paced parts (Continue / → / click), not timed | Reading speeds differ; nobody waits or gets rushed. A click first finishes the current animation |
+| 44 | One persistent narrator; Janet crosses to the other side for each part | Continuity across quote → analysis, and visible "traversing" of the screen |
+| 45 | Walk and teleport alternate | Variety, and the teleport keeps long trips short; teleporting nods to the show without copying anything from it |
+| 46 | Layout from `viewRect` + floor raycasts; Janet sized by bisection on screen height | Janet and the text never sit under the sidebar or the card, on any screen shape |
+| 47 | Text also as `aria-live` and "Show text" HTML; WebGL fallback to the reading card | WebGL text is invisible to screen readers and some devices |
+| 48 | Detail styles in the shared rig, used only by Janet | "Slightly more realistic" without breaking clip reuse or changing the other figures |
+| 49 | `janet` step type (`body`) with a spotlight | The requested Janet-specific portion; where it goes in a module is the authors' decision |
+| 50 | No sound (no "ding") | Autoplay rules and classroom settings; easy to add later with WebAudio |
 
-Open decisions for the authors (no defaults should be assumed): intro, quote and analysis texts; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
+Open decisions for the authors (no defaults should be assumed): intro, quote and analysis texts; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
 
 ---
 

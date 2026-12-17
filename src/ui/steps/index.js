@@ -1,14 +1,20 @@
 import { h } from '../../core/dom.js';
-import { renderQuote, renderText } from './reading.js';
+import { renderText } from './reading.js';
+import { renderNarration } from './narration.js';
 import { renderVideo } from './video.js';
 import { renderScene } from './scene.js';
 import { renderQuiz } from './quiz.js';
 
-/** Layout mode per step type (drives CSS: reading card, large video, or compact panel over the 3D stage). */
+/**
+ * Layout mode per step type (drives CSS): reading card, large video, compact
+ * panel over the 3D stage ("scene"), or Janet's narration ("narration": a
+ * compact control bar while the text appears on the stage).
+ */
 export const STEP_MODES = Object.freeze({
   text: 'reading',
-  quote: 'reading',
-  analysis: 'reading',
+  quote: 'narration',
+  analysis: 'narration',
+  janet: 'narration',
   video: 'video',
   animation: 'scene',
   interaction: 'scene',
@@ -20,6 +26,7 @@ export const STEP_LABELS = Object.freeze({
   text: 'Text',
   quote: 'Quote',
   analysis: 'Analysis',
+  janet: 'Janet',
   video: 'Video',
   animation: 'Animation',
   interaction: 'Interaction',
@@ -29,8 +36,9 @@ export const STEP_LABELS = Object.freeze({
 /** Shown beside the disabled Next button until the step is complete. */
 export const STEP_HINTS = Object.freeze({
   text: 'Scroll to the end to continue',
-  quote: 'Scroll to the end to continue',
-  analysis: 'Scroll to the end to continue',
+  quote: 'Go through every part to continue',
+  analysis: 'Go through every part to continue',
+  janet: 'Go through every part to continue',
   video: 'Watch the whole video to continue',
   animation: 'Watch the animation to continue',
   interaction: 'Complete the activity to continue',
@@ -39,13 +47,20 @@ export const STEP_HINTS = Object.freeze({
 
 const RENDERERS = {
   text: renderText,
-  quote: renderQuote,
-  analysis: renderText, // same "body" field, layout and completion rule as text
+  quote: renderNarration,
+  analysis: renderNarration,
+  janet: renderNarration,
   video: renderVideo,
   animation: renderScene,
   interaction: renderScene,
   quiz: renderQuiz,
 };
+
+/** The layout mode for a step; narrated steps use the reading card when WebGL is unavailable. */
+export function stepMode(step, stage) {
+  const mode = STEP_MODES[step.type] ?? 'reading';
+  return mode === 'narration' && !stage.available ? 'reading' : mode;
+}
 
 /**
  * Renders one step into ctx.container and returns { dispose }.

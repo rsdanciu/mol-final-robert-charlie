@@ -29,6 +29,13 @@ const FRAME_SKIP_RATIO = 0.66;
  * Per-frame work: stage.addUpdate(fn) → fn(dt, elapsed), dt in seconds.
  * Step content (animations, interactions) goes in stage.content and is
  * cleared between steps.
+ *
+ * stage.overlay is a second scene drawn on top in screen space with an
+ * orthographic camera in CSS pixels: x to the right, y UP, so a point at
+ * (left, top) on screen is (left, -top). The narrator's text lives there.
+ *
+ * Events: 'runstate' ({ running, reasons }), 'view' (viewRect) when the
+ * window size or the uncovered area changes.
  */
 export class Stage extends Emitter {
   available = true;
@@ -51,6 +58,9 @@ export class Stage extends Emitter {
   #size = { width: 1, height: 1 };
   #insetTarget = { left: 0, right: 0, top: 0, bottom: 0 };
   #inset = { left: 0, right: 0, top: 0, bottom: 0 };
+  #raycaster = new THREE.Raycaster();
+  #floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  #layoutCam = new THREE.PerspectiveCamera(DEFAULT_CAMERA.fov, 1, 0.1, 200);
   #cam = {
     from: { p: new THREE.Vector3(), t: new THREE.Vector3(), fov: DEFAULT_CAMERA.fov },
     to: { p: new THREE.Vector3(), t: new THREE.Vector3(), fov: DEFAULT_CAMERA.fov },
@@ -67,6 +77,7 @@ export class Stage extends Emitter {
     this.renderer.setPixelRatio(pixelRatio());
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.info.autoReset = false; // one frame = several render calls (scene + overlay); reset once per frame
     container.appendChild(this.renderer.domElement);
 
     this.labelRenderer = new CSS2DRenderer();
@@ -78,6 +89,8 @@ export class Stage extends Emitter {
     this.content = new THREE.Group();
     this.content.name = 'stepContent';
     this.scene.add(this.content);
+    this.overlay = new THREE.Scene();
+    this.overlayCamera = new THREE.OrthographicCamera(0, 1, 0, -1, -100, 100);
 
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.setCameraPose(DEFAULT_CAMERA, 0);
@@ -126,7 +139,20 @@ export class Stage extends Emitter {
 
   /** Draws one frame without advancing time (used while paused, e.g. after a resize). */
   renderOnce() {
-    this.renderer.render(this.scene, this.camera);
+    this.#draw();
+  }
+
+  /** The 3D scene, then the screen-space overlay (skipped when empty), then the HTML labels. */
+  #draw() {
+    const { renderer } = this;
+    renderer.info.reset();
+    renderer.render(this.scene, this.camera);
+    if (this.overlay.children.length > 0) {
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(this.overlay, this.overlayCamera);
+      renderer.autoClear = true;
+    }
     this.labelRenderer.render(this.scene, this.camera);
   }
 
@@ -176,12 +202,63 @@ export class Stage extends Emitter {
    * are eased while the loop runs and applied at once while it is paused.
    */
   setViewInset({ left = 0, right = 0, top = 0, bottom = 0 }) {
-    Object.assign(this.#insetTarget, { left, right, top, bottom });
+    const t = this.#insetTarget;
+    const changed = t.left !== left || t.right !== right || t.top !== top || t.bottom !== bottom;
+    Object.assign(t, { left, right, top, bottom });
+    if (changed) this.emit('view', this.viewRect);
     if (!this.#running) {
       Object.assign(this.#inset, this.#insetTarget);
       this.#updateProjection();
       this.renderOnce();
     }
+  }
+
+  /**
+   * The part of the window not covered by UI, in CSS pixels, as it will be
+   * once the inset easing finishes. Screen-space layout should use this.
+   */
+  get viewRect() {
+    const { width, height } = this.#size;
+    const i = this.#insetTarget;
+    return {
+      left: i.left,
+      top: i.top,
+      right: width - i.right,
+      bottom: height - i.bottom,
+      width: Math.max(1, width - i.left - i.right),
+      height: Math.max(1, height - i.top - i.bottom),
+      canvasWidth: width,
+      canvasHeight: height,
+    };
+  }
+
+  /**
+   * A copy of the camera as it will be once the current camera move and inset
+   * easing finish, without the idle drift. Layout code uses it so positions
+   * don't depend on the moment they are computed.
+   */
+  layoutCamera() {
+    const cam = this.#layoutCam;
+    const { to } = this.#cam;
+    cam.position.copy(to.p);
+    cam.lookAt(to.t);
+    this.#configureProjection(cam, to.fov, this.#insetTarget);
+    cam.updateMatrixWorld(true);
+    return cam;
+  }
+
+  /** The point on the floor (y = 0) under a screen position in CSS pixels, or null above the horizon. */
+  screenToFloor(x, y, camera = this.camera) {
+    const { width, height } = this.#size;
+    this.#raycaster.setFromCamera(new THREE.Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
+    const hit = new THREE.Vector3();
+    return this.#raycaster.ray.intersectPlane(this.#floor, hit) ? hit : null;
+  }
+
+  /** Screen position (CSS pixels from the top-left) of a world point. */
+  projectToScreen(point, camera = this.camera) {
+    const v = point.clone().project(camera);
+    return { x: ((v.x + 1) / 2) * this.#size.width, y: ((1 - v.y) / 2) * this.#size.height, behind: v.z > 1 };
   }
 
   // ---- internals -----------------------------------------------------------
@@ -221,8 +298,7 @@ export class Stage extends Emitter {
         this.#updates.delete(fn);
       }
     }
-    this.renderer.render(this.scene, this.camera);
-    this.labelRenderer.render(this.scene, this.camera);
+    this.#draw();
 
     this.#frames++;
     this.#cpuMs += performance.now() - cpuStart;
@@ -284,26 +360,29 @@ export class Stage extends Emitter {
    * REFERENCE_ASPECT so the sides of the scene are not cropped.
    */
   #updateProjection() {
+    this.#configureProjection(this.camera, this.#fovBase, this.#inset);
+  }
+
+  #configureProjection(camera, fovBase, inset) {
     const { width, height } = this.#size;
-    const inset = this.#inset;
     const visibleW = Math.max(1, width - inset.left - inset.right);
     const visibleH = Math.max(1, height - inset.top - inset.bottom);
     const visibleAspect = visibleW / visibleH;
     const toRad = THREE.MathUtils.degToRad;
 
-    let fov = this.#fovBase;
+    let fov = fovBase;
     if (visibleAspect < REFERENCE_ASPECT) {
       fov = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(toRad(fov) / 2) * REFERENCE_ASPECT) / visibleAspect));
     }
     fov = Math.min(fov, MAX_FOV);
     // Grow the full-canvas FOV so `fov` spans just the visible height, then shift its centre.
-    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(toRad(fov) / 2) * height) / visibleH));
-    this.camera.aspect = width / height;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(toRad(fov) / 2) * height) / visibleH));
+    camera.aspect = width / height;
     const dx = (inset.left - inset.right) / 2;
     const dy = (inset.top - inset.bottom) / 2;
-    if (dx !== 0 || dy !== 0) this.camera.setViewOffset(width, height, -dx, -dy, width, height);
-    else this.camera.clearViewOffset();
-    this.camera.updateProjectionMatrix();
+    if (dx !== 0 || dy !== 0) camera.setViewOffset(width, height, -dx, -dy, width, height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
   }
 
   #onResize = () => {
@@ -313,7 +392,11 @@ export class Stage extends Emitter {
     this.renderer.setPixelRatio(pixelRatio()); // DPR changes when a window moves between monitors
     this.renderer.setSize(width, height);
     this.labelRenderer.setSize(width, height);
+    this.overlayCamera.right = width;
+    this.overlayCamera.bottom = -height;
+    this.overlayCamera.updateProjectionMatrix();
     this.#updateProjection();
+    this.emit('view', this.viewRect);
     // Resizing clears the canvas; redraw once so a paused stage never shows a blank frame.
     if (!this.#running) this.renderOnce();
   };

@@ -14,6 +14,15 @@
  * authors' decision. Change any value here; nothing else depends on it.
  *
  * Any proportion left out falls back to DEFAULT_PROPORTIONS in rig.js.
+ *
+ * Janet is the narrator (src/narration/). Robert asked for her to be "somewhat
+ * recognizable" without exact replication, so she alone uses the optional
+ * detail styles (hair, skirt, shirt collar, fuller face) and colors that echo
+ * her costume in *The Good Place*: a purple top with buttons over a white
+ * blouse, a darker skirt, dark hair gathered back. These come from general
+ * memory of the costume, not a reference image; compare and adjust freely.
+ * Her face is a stylized cartoon, not a likeness of the actor, and her skin
+ * stays the shared neutral grey like everyone else's (the authors' call).
  */
 export const CHARACTERS = Object.freeze({
   sartre: {
@@ -57,6 +66,23 @@ export const CHARACTERS = Object.freeze({
     label: 'Michael',
     colors: { top: '#43bccd', bottom: '#2f2f2f', accent: '#ff9f1c' },
     proportions: { scale: 1.07, shoulderWidth: 0.45, torsoWidth: 0.38 },
+  },
+  janet: {
+    id: 'janet',
+    label: 'Janet',
+    colors: {
+      top: '#6a3f9e',
+      sleeves: '#f3f0f8',
+      collar: '#f7f5fb',
+      bottom: '#4e2d78',
+      legs: '#3a3447',
+      shoes: '#2a2331',
+      accent: '#c7adff',
+      hair: '#3b2a20',
+      lips: '#b0566f',
+    },
+    proportions: { scale: 0.95, shoulderWidth: 0.38, torsoWidth: 0.31, torsoDepth: 0.19, armRadius: 0.047, legRadius: 0.064, hipWidth: 0.18, neck: 0.075 },
+    style: { hair: 'gathered', skirt: true, collar: 'shirt', face: 'detailed', buttons: 3 },
   },
 });
 

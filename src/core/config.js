@@ -18,6 +18,7 @@ export const STEP_FIELDS = Object.freeze({
   text: ['body'],
   quote: ['text', 'sourceId', 'location'],
   analysis: ['body'],
+  janet: ['body'],
   video: ['file', 'poster', 'captions', 'mustWatch'],
   animation: ['animationId'],
   interaction: ['interactionId'],
