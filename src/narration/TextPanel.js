@@ -21,9 +21,9 @@ import * as THREE from 'three';
 
 /** Colors per kind (sRGB hex). Words are white; the header and the glow use the accent. */
 export const THEMES = Object.freeze({
-  quote: { accent: '#c3a8ff', edge: '#a98bff' },
+  quote: { accent: '#7cc8ff', edge: '#5aaaff' },
   analysis: { accent: '#8ab4ff', edge: '#7aa2ff' },
-  janet: { accent: '#e2a8ff', edge: '#cf8bff' },
+  janet: { accent: '#6fe0ff', edge: '#3fc4ff' },
 });
 
 const TEXT = '#f4f6ff';

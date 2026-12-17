@@ -484,3 +484,41 @@ Of course, Robert. The dark space background is now a bright, whimsical neighbor
 All the scenery is drawn with instancing (one draw call per shape), so it stays fast.
 
 `CLAUDE.md` documents the neighborhood, the themes and design decisions 63 to 69, and this exchange is in `chatlogs.md`. Nothing is committed yet. Your Works Cited changes from the last prompt are also still uncommitted.
+
+---
+
+## Entry 8
+
+**Prompt received:** 2026-12-17 13:23:01 CST (UTC-06:00)
+
+### Prompt (verbatim)
+
+````text
+The purpose of this prompt is to change the aesthetic look of the website.
+
+The website currently has a lot of purple accents. Please change those to blue.
+````
+
+**Response given:** 2026-12-17 13:24:44 CST (UTC-06:00)
+
+### Response (verbatim)
+
+Of course, Robert. The purple accents are now blue. To be thorough, I scanned every style, shader and icon for purple shades instead of hunting by eye.
+
+**Changed to blue**
+- **Interface:**
+  - The button and progress gradient (now blue to cyan), which also covers the Begin, Continue and Next buttons and the dev badge.
+  - The ice-blue landing title.
+  - The glass panels and title backing, from violet-navy to true navy.
+- **Janet's narration:**
+  - The Quote and Janet chips and the glow around her text bubbles.
+  - The sparkles (now blue and gold).
+  - Her spotlight.
+- **Scenery:**
+  - The lavender trees, violet roofs, lilac houses and butterflies, now periwinkle and sky blue.
+  - The dusk (Module 3) and sunset (completion) skies, now deep blue instead of purple.
+- **Icon:** the browser tab icon.
+
+**Left as is:** Janet's purple outfit and de Beauvoir's purple top. Those are character colors rather than accents, and Janet's costume is part of what makes her recognizable. I can make them blue too if you want.
+
+I checked the landing screen, a narrated quote and Module 3 in Chrome, with no console errors. A rescan found no purple left except those two costumes. `CLAUDE.md` records this as design decision 70, and this exchange is in `chatlogs.md`. Nothing is committed yet.

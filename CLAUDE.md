@@ -260,7 +260,7 @@ Global: every `quote`, `analysis` and `janet` step in every module is narrated; 
 - **Controls** (compact card at the bottom, mode `narration`): Continue (button, →, or click/tap on the stage: finishes the current movement or reveal first, then goes on; on the last part it becomes "Next step"), Previous (button, ←), and **Show text**, which shows the full text in the card (Janet stays; the stage text hides).
 - **Completion:** the last part has fully appeared, or the full text was opened and scrolled to the end.
 - **Accessibility:** each part is announced through an `aria-live` region; the full text is real HTML; `prefers-reduced-motion` → no walking, sparkles or rising words (parts fade in). Without WebGL these steps fall back to the plain reading card.
-- **Theme:** chip and glow color per kind: quote lavender, analysis blue, janet pink-violet plus a spotlight beam and floor glow on Janet.
+- **Theme:** chip and glow color per kind, all blues since prompt 8: quote sky blue, analysis periwinkle, janet cyan plus a pale-blue spotlight beam and floor glow on Janet.
 
 ---
 
@@ -362,6 +362,7 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 67 | `NeutralToneMapping` instead of ACES | ACES muted and darkened the pastel palette |
 | 68 | Warm, neutral ground bounce light | A green ground bounce tinted the grey skin of the figures |
 | 69 | Instanced meshes for all repeated scenery | The whole neighborhood stays around 35 draw calls, keeping 60 fps |
+| 70 | **Blue, not purple** (prompt 8): accent gradient `#8ab4ff → #4fd1ff`, navy glass, ice-blue titles, blue chips/bubble glows/sparkles/spotlight/favicon, blue dusk and sunset skies, periwinkle instead of lavender in trees, roofs, houses and butterflies | Robert asked for the purple accents to become blue. Character costumes (Janet's purple outfit, de Beauvoir's top) were left alone: they are identifying colors, not accents. Keep new UI colors in the blue family |
 
 Open decisions for the authors (no defaults should be assumed): Module 2's intro, quote and analysis texts and videos; **a Works Cited entry for Sartre** (Module 1 quotes him; his id `sartre` is still `[PLACEHOLDER]`); italics for titles in works-cited entries (`*Title*`), if wanted; Module 1 video posters and captions; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
 

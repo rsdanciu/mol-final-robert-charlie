@@ -237,7 +237,7 @@ function plazaTexture() {
   g.fillStyle = '#ecdccb';
   g.fillRect(0, 0, size, size);
   const rings = 9;
-  const tints = ['#f1d6e3', '#d6ecdf', '#eddcc6', '#ddd3f2'];
+  const tints = ['#f1d6e3', '#d6ecdf', '#eddcc6', '#d3e3f5'];
   for (let r = rings; r >= 1; r--) {
     const radius = (r / rings) * c;
     g.fillStyle = tints[r % tints.length];

@@ -562,7 +562,7 @@ export class NarrationSession {
 function createSpotlight() {
   const group = new THREE.Group();
   group.name = 'janetSpotlight';
-  const uniforms = { uOpacity: { value: 0 }, uColor: { value: new THREE.Vector3(0.86, 0.74, 1.0) } };
+  const uniforms = { uOpacity: { value: 0 }, uColor: { value: new THREE.Vector3(0.7, 0.88, 1.0) } };
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(0.2, 1.05, 5.4, 40, 1, true),
     new THREE.ShaderMaterial({
@@ -601,9 +601,9 @@ function createSpotlight() {
   const glow = new THREE.Mesh(
     new THREE.CircleGeometry(1.15, 48),
     new THREE.MeshBasicMaterial({
-      map: radialTexture('janet-spot', [
-        [0, 'rgba(222,190,255,0.9)'],
-        [0.5, 'rgba(190,150,255,0.35)'],
+      map: radialTexture('janet-spot-blue', [
+        [0, 'rgba(190,228,255,0.9)'],
+        [0.5, 'rgba(140,200,255,0.35)'],
         [1, 'rgba(0,0,0,0)'],
       ]),
       transparent: true,

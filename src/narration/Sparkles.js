@@ -57,7 +57,7 @@ export class Sparkles {
     this.material = new THREE.ShaderMaterial({
       uniforms: {
         uPixelRatio: { value: pixelRatio },
-        uColorA: { value: new THREE.Vector3(0.84, 0.76, 1.0) },
+        uColorA: { value: new THREE.Vector3(0.72, 0.88, 1.0) },
         uColorB: { value: new THREE.Vector3(1.0, 0.87, 0.6) },
       },
       vertexShader: VERTEX,

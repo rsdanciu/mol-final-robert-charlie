@@ -252,7 +252,7 @@
 
 .landing__title {
   padding-bottom: 0.12em; /* background-clip would cut off letters like "g" */
-  background: linear-gradient(135deg, #ffffff 10%, #b9ccff 55%, #d9b8ff 100%);
+  background: linear-gradient(135deg, #ffffff 10%, #bfe0ff 55%, #8fd6ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -285,7 +285,7 @@
   gap: 4px 14px;
   padding: 6px 14px;
   border-radius: var(--radius-md);
-  background: rgba(20, 20, 48, 0.55); /* readable over the bright neighborhood */
+  background: rgba(12, 26, 58, 0.55); /* readable over the bright neighborhood */
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--text-dim);

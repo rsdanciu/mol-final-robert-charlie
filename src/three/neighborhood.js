@@ -19,10 +19,10 @@ import { shadowTexture } from './textures.js';
  * Layout keeps the stage clear: no tree or lamp stands in front of or on the
  * stage disc, where characters (and Janet) stand.
  */
-const CANOPY_COLORS = ['#ff7eb6', '#ff9f6b', '#8be36b', '#3fd0b5', '#b18cff', '#ffd85a', '#ff6f91', '#6fd3ff', '#c7f26b', '#ffa6d9'];
+const CANOPY_COLORS = ['#ff7eb6', '#ff9f6b', '#8be36b', '#3fd0b5', '#6f9dff', '#ffd85a', '#ff6f91', '#6fd3ff', '#c7f26b', '#ffa6d9'];
 const TRUNK_COLOR = '#8a5a3c';
-const HOUSE_COLORS = ['#ffd1dc', '#c8f0e0', '#fff1b8', '#d6ccff', '#ffdcc2', '#c6e6ff', '#e7ffd1'];
-const ROOF_COLORS = ['#ff7f8f', '#4fc3b0', '#8f7fff', '#ff9f5a', '#5aa9e6', '#e46fb0'];
+const HOUSE_COLORS = ['#ffd1dc', '#c8f0e0', '#fff1b8', '#cfe2ff', '#ffdcc2', '#c6e6ff', '#e7ffd1'];
+const ROOF_COLORS = ['#ff7f8f', '#4fc3b0', '#4f7fe0', '#ff9f5a', '#5aa9e6', '#e46fb0'];
 
 /** Where the frozen-yogurt shop stands (back right, behind a tree). */
 export const FROYO_POSITION = Object.freeze(new THREE.Vector3(9.6, 0, -13.6));
@@ -431,7 +431,7 @@ function buildButterflies(random) {
   mesh.frustumCulled = false;
   mesh.name = 'butterflies';
   const flyers = [];
-  const colors = ['#ffd85a', '#ff8fc7', '#8fe3ff', '#ffffff', '#c7a6ff', '#ffb066'];
+  const colors = ['#ffd85a', '#ff8fc7', '#8fe3ff', '#ffffff', '#a6d6ff', '#ffb066'];
   for (let i = 0; i < count; i++) {
     const side = random() < 0.5 ? -1 : 1;
     flyers.push({
