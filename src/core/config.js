@@ -1,0 +1,56 @@
+/**
+ * Project-wide constants. Change values here instead of scattering literals.
+ *
+ * This file must stay free of browser- and Vite-only APIs (no window, no
+ * import.meta.env) because scripts/validate-content.mjs imports it in Node.
+ */
+
+/** The only text allowed in content fields until real content is written by the authors. */
+export const PLACEHOLDER = '[PLACEHOLDER]';
+
+/** True when a content value is still the placeholder token (or empty). */
+export function isPlaceholder(value) {
+  return typeof value !== 'string' || value.trim() === '' || value.trim() === PLACEHOLDER;
+}
+
+/** Step types allowed in public/json/modules/<id>.json and the fields each one requires. */
+export const STEP_FIELDS = Object.freeze({
+  text: ['body'],
+  quote: ['text', 'sourceId', 'location'],
+  video: ['file', 'poster', 'captions', 'mustWatch'],
+  animation: ['animationId'],
+  interaction: ['interactionId'],
+});
+
+export const STEP_TYPES = Object.freeze(Object.keys(STEP_FIELDS));
+
+/** Folder layout under public/ (served at import.meta.env.BASE_URL). */
+export const PATHS = Object.freeze({
+  json: 'json/',
+  modules: 'json/modules/',
+  videos: 'assets/videos/',
+  posters: 'assets/videos/posters/',
+  captions: 'assets/videos/captions/',
+});
+
+/** Rendering budget. */
+export const RENDER = Object.freeze({
+  /** Never render more device pixels than 2x CSS pixels (4K/Retina screens would otherwise cost 4-9x). */
+  maxPixelRatio: 2,
+  /** Frame limiter target. Displays faster than ~90 Hz are held near this rate; 0 disables the limiter. */
+  targetFps: 60,
+  /** Largest simulation step after a hitch, so animations never jump. */
+  maxDeltaSeconds: 0.1,
+});
+
+/** Video rules, checked by scripts/validate-content.mjs and the player. */
+export const VIDEO_RULES = Object.freeze({
+  /** "Under 50 MB" as decimal megabytes: stricter than GitHub's 50 MiB warning line. */
+  maxBytes: 50_000_000,
+  maxHeight: 720,
+  /** Seconds a mustWatch video may be scrubbed past the furthest point already watched. */
+  seekTolerance: 1.0,
+});
+
+/** localStorage key for saved progress. Bump the version suffix if the saved shape changes. */
+export const STORAGE_KEY = 'mol-final:progress:v1';

@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Step content: text, quote, video, scene panels, action buttons, dev tools
+   ========================================================================== */
+
+/* ---- Text ---- */
+
+.prose {
+  max-width: 68ch;
+  margin: 0 auto;
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.7;
+}
+
+.prose p {
+  margin: 0 0 1em;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Quote ---- */
+
+.quote {
+  position: relative;
+  max-width: 64ch;
+  margin: 0 auto;
+  padding-top: 30px;
+}
+
+.quote::before {
+  content: '\201C';
+  position: absolute;
+  top: -16px;
+  left: -6px;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: 700 96px/1 var(--font-read);
+  opacity: 0.85;
+}
+
+.quote__text {
+  margin: 0;
+  font: italic 400 clamp(20px, 2vw, 26px) / 1.55 var(--font-read);
+}
+
+.quote__text p {
+  margin: 0 0 0.8em;
+}
+
+.quote__text p:last-child {
+  margin-bottom: 0;
+}
+
+.quote__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-top: 20px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.quote__source {
+  font-style: normal;
+}
+
+.quote__location {
+  font-variant-numeric: tabular-nums;
+}
+
+.quote__missing {
+  color: var(--danger);
+}
+
+/* ---- Video ---- */
+
+.app[data-mode='video'] .step-body {
+  padding: clamp(10px, 1.6vw, 18px);
+}
+
+.video-frame {
+  position: relative;
+  /* Fit inside the window by width AND height, keeping 16:9 */
+  width: min(100%, calc((100vh - 270px) * 16 / 9));
+  width: min(100%, calc((100dvh - 270px) * 16 / 9));
+  min-width: min(100%, 280px);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.video-frame.is-placeholder {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--glass-edge);
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 14px, rgba(255, 255, 255, 0.07) 14px 28px);
+}
+
+.video-placeholder {
+  color: var(--text-dim);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.video-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.video-status:empty {
+  display: none;
+}
+
+.video-status.is-error {
+  color: var(--danger);
+}
+
+/* ---- Animation / interaction panel ---- */
+
+.scene-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scene-panel:empty {
+  display: none;
+}
+
+.scene-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scene-panel:not(:empty) + .scene-controls {
+  margin-top: 12px;
+}
+
+.scene-progress {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.scene-progress__fill {
+  height: 100%;
+  background: var(--accent-grad);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.scene-notice,
+.dev-note {
+  color: var(--text-dim);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---- On-screen action buttons (created by the input module) ---- */
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.action-btn {
+  gap: 10px;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.action-btn.is-active {
+  border-color: var(--accent);
+  background: rgba(138, 180, 255, 0.35);
+  transform: scale(0.97);
+}
+
+.action-btn.is-done {
+  border-color: rgba(95, 224, 177, 0.75);
+}
+
+.action-btn__key {
+  padding: 3px 7px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-dim);
+  font: 600 12px/1 var(--font-ui);
+}
+
+/* ---- Developer tools (?dev=1) ---- */
+
+/* Tablet: top-right under the top bar. Desktop: bottom of the sidebar column, clear of the step content. */
+.dev-panel {
+  position: fixed;
+  top: 88px;
+  right: 20px;
+  z-index: 30;
+  width: 320px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-size: 13px;
+}
+
+@media (min-width: 1024px) {
+  .dev-panel {
+    top: auto;
+    right: auto;
+    bottom: calc(var(--gap) + 8px);
+    left: calc(var(--gap) + 8px);
+    width: calc(var(--sidebar-w) - 16px);
+  }
+}
+
+.dev-panel__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dev-badge {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--accent-grad);
+  color: #0b1020;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.dev-fps strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dev-fps__detail {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.dev-panel__body {
+  display: grid;
+  gap: 10px;
+  padding: 8px;
+}
+
+.dev-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-sm);
+  background: rgba(10, 14, 30, 0.75);
+  color: var(--text);
+}
+
+.dev-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dev-status {
+  color: var(--text-dim);
+}
+
+.dev-status.has-errors {
+  color: var(--danger);
+}
+
+@media (max-width: 767px) {
+  .dev-panel {
+    top: auto;
+    right: 10px;
+    bottom: 96px;
+    width: min(320px, calc(100vw - 20px));
+  }
+}

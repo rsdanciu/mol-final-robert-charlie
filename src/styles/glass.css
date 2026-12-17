@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Glassmorphism components: panels, buttons, progress, labels, dialog
+
+   Glass = translucent gradient + backdrop blur + light edge + soft shadow.
+   Performance: backdrop-filter re-blurs the live 3D canvas every frame, so
+   it is used only on the large panels (never on small repeated elements like
+   name labels or buttons), and the blur radius shrinks on small screens.
+   Browsers without backdrop-filter, and users who ask for reduced
+   transparency, get a solid dark panel instead.
+   ========================================================================== */
+
+.glass {
+  background: linear-gradient(145deg, var(--glass-top), var(--glass-bottom));
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-fallback);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: 10px;
+  }
+}
+
+/* ---- Buttons ---- */
+
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px; /* touch-friendly */
+  padding: 0 18px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: 600 15px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.12s,
+    opacity 0.2s,
+    filter 0.2s;
+}
+
+.glass-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.glass-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.glass-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: var(--accent-grad);
+  color: #0b1020;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-grad);
+  filter: brightness(1.08);
+}
+
+.btn-primary:disabled {
+  border-color: var(--glass-edge);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-dim);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.btn-lg {
+  min-height: 54px;
+  padding: 0 30px;
+  font-size: 17px;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.next-btn.is-ready {
+  animation: ready-pulse 1.1s var(--ease) 2;
+}
+
+@keyframes ready-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgba(138, 180, 255, 0.65);
+  }
+  to {
+    box-shadow: 0 0 0 16px rgba(138, 180, 255, 0);
+  }
+}
+
+/* ---- Progress bar (transform-only animation: no layout work) ---- */
+
+.progress {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.progress__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-grad);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s var(--ease);
+}
+
+/* ---- Floating character name labels (positioned by CSS2DRenderer) ---- */
+
+.name-label {
+  pointer-events: none;
+}
+
+.name-label__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 5px 12px 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-pill);
+  background: rgba(16, 20, 40, 0.62); /* no backdrop blur: cheap even with many labels */
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  font: 600 13px/1 var(--font-ui);
+  white-space: nowrap;
+  animation: label-float 3.2s ease-in-out infinite;
+}
+
+.name-label__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+@media (max-width: 767px) {
+  .name-label__inner {
+    gap: 5px;
+    margin-bottom: 4px;
+    padding: 3px 8px 3px 6px;
+    font-size: 11px;
+  }
+
+  .name-label__dot {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+@keyframes label-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---- Dialog (Works Cited) ---- */
+
+.modal {
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(80vh, 760px);
+  padding: 0;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal::backdrop {
+  background: rgba(5, 8, 20, 0.55);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px 28px;
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.modal__title {
+  font-size: 20px;
+}
+
+.works-cited {
+  margin: 0;
+  padding: 22px 28px 28px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* MLA: alphabetical, double-spaced feel, half-inch hanging indent */
+.works-cited__entry {
+  margin-bottom: 14px;
+  padding-left: 2em;
+  text-indent: -2em;
+  font: 400 17px/1.7 var(--font-read);
+  overflow-wrap: anywhere;
+}

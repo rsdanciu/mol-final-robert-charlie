@@ -1,0 +1,20 @@
+[
+  {
+    "id": "placeholder-module-1",
+    "title": "[PLACEHOLDER]",
+    "order": 1,
+    "file": "placeholder-module-1.json"
+  },
+  {
+    "id": "placeholder-module-2",
+    "title": "[PLACEHOLDER]",
+    "order": 2,
+    "file": "placeholder-module-2.json"
+  },
+  {
+    "id": "placeholder-module-3",
+    "title": "[PLACEHOLDER]",
+    "order": 3,
+    "file": "placeholder-module-3.json"
+  }
+]

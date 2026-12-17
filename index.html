@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Replaced at runtime with "title" from public/json/site.json -->
+    <title>[PLACEHOLDER]</title>
+    <!-- Vite prefixes public-file URLs in this file with the configured base. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <!-- Layer 1: WebGL canvas (Three.js) -->
+    <div id="stage" aria-hidden="true"></div>
+    <!-- Layer 2: CSS2D floating name labels, kept in sync with the 3D scene -->
+    <div id="labels" aria-hidden="true"></div>
+    <!-- Layer 3: glassmorphism UI -->
+    <div id="app"></div>
+    <noscript>This site needs JavaScript enabled.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

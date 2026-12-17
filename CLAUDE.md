@@ -1,0 +1,295 @@
+# CLAUDE.md: mol-final-robert-charlie
+
+Persistent instructions for every future prompt and session on this project. Read section 1 before doing anything.
+
+---
+
+## 1. Project rules (highest priority, always in force)
+
+These come from Robert's original prompt and override everything else, including convenience.
+
+1. **Start every response with "Of course, Robert".**
+2. **Academic integrity: no literary content from Claude, ever.**
+   - Never write, suggest, modify or change anything about the literature analysis, the texts, the philosophers or the characters: no quotes, analysis, summaries, interpretations, connections between texts, thesis ideas, evidence choices, organizational structure, transitions or "feedback" on the authors' ideas.
+   - Never invent module names, topics or module order.
+   - All of that is written by the authors (Robert and Charlie) and added manually.
+   - The course policy (summarized): no person or AI may generate ideas OR language for submitted work. That includes re-typing or rewording AI text, asking AI for ideas, evidence, analysis, connections, structure or transitions, and accepting AI suggestions on the work. Spelling/typo fixes with the school-approved Grammarly are allowed. If a request would cross this line, say so and decline that part.
+3. **No filler content.** Every content field holds exactly `[PLACEHOLDER]` until the authors fill it in. Never write sample quotes, analysis or summaries, not even as examples. Interface labels ("Next", "Back", "Works Cited", "Step 2 of 4") are UI, not content.
+4. **Document every design choice** with its reason: update section 14 of this file in the same change.
+5. **Chat log.** Append every prompt and response to `chatlogs.md`: the full prompt verbatim, the full response verbatim, and timestamps for both (see section 15 for the format).
+6. Required figures (names only; their meaning is the authors' work): philosophers **Sartre, Camus, de Beauvoir, Fanon**; characters **Sisyphus, Evelyn** (*Everything Everywhere All at Once*), **Michael** (*The Good Place*).
+7. Do not choreograph the sword fight or decide which characters fight until a prompt specifies it.
+8. Commit or push only when Robert asks. Pushing to `main` deploys the live site.
+
+---
+
+## 2. Overview
+
+An interactive "orientation" web app shaped like a job-orientation course: ordered **modules** made of **steps** (text, quote, video, animation, interaction), each step gated by a completion rule, with a live Three.js scene behind glassmorphism menus. Content lives entirely in JSON; code supplies the experience.
+
+---
+
+## 3. Tech stack and configuration
+
+| Item | Value |
+| --- | --- |
+| Build tool | Vite **8.4** (Rolldown bundler), plain JavaScript (ES modules, no framework) |
+| 3D | three **0.187**, installed with npm (`import * as THREE from 'three'`, addons from `three/addons/...`) |
+| Node | **22.12+** locally and in CI (Vite 8 requires `^20.19 \|\| >=22.12`) |
+| Vite `base` | `/mol-final-robert-charlie/` (`vite.config.js`) |
+| URLs at runtime | always built from `import.meta.env.BASE_URL` via `src/core/paths.js`; never hand-write a URL starting with `/` |
+| Code splitting | three.js in its own `three-[hash].js` chunk (`build.rolldownOptions.output.codeSplitting`; `manualChunks` is deprecated in Vite 8) |
+| Dev URL | http://localhost:5173/mol-final-robert-charlie/ (`?dev=1` for developer mode) |
+| Preview URL | http://localhost:4173/mol-final-robert-charlie/ |
+| Live URL | `https://<username>.github.io/mol-final-robert-charlie/` |
+
+Scripts: `npm run dev` · `npm run build` · `npm run preview` · `npm run validate` (content + video checks; CI runs it before every build).
+
+### Folder layout
+
+```
+.github/workflows/deploy.yml   build + deploy dist/ to GitHub Pages on push to main
+public/                        copied as-is to dist/ (served at BASE_URL)
+  favicon.svg
+  json/
+    site.json                  landing + completion text (all [PLACEHOLDER])
+    modules.json               ordered module list
+    modules/<id>.json          ordered steps of one module
+    works-cited.json           MLA entries
+  assets/
+    videos/                    *.mp4 (H.264, 720p, < 50 MB, faststart)
+      posters/                 poster images
+      captions/                *.vtt captions
+scripts/validate-content.mjs   content + video checker (Node, CI)
+src/
+  main.js                      boot: stage → load JSON → validate → UI → dev tools
+  core/        config.js (constants, PLACEHOLDER, step schema) · paths.js (BASE_URL helpers)
+               devMode.js (?dev=1) · emitter.js · format.js (safe text) · dom.js (h(), icons)
+  content/     loader.js (fetch all JSON) · validate.js (schema rules shared with CI)
+  state/       progress.js (completion, unlock rules, localStorage)
+  three/       Stage.js (renderer, loop, pausing, camera, insets) · environment.js · textures.js
+  characters/  rig.js (shared figure) · characters.js (7 definitions) · Character.js (mixer, play())
+               label.js (floating name label) · props.js (sword)
+  animation/   moves.js (move library) · clips.js (move → AnimationClip) · Timeline.js
+               moves.dev.js (TEST ONLY moves)
+  input/       InputManager.js (keys + on-screen buttons → named actions)
+  scenes/      registry.js (contract) · index.js (every registered id)
+               animations/devRigShowcase.js (TEST) · interactions/devInputTest.js (TEST)
+  ui/          App.js (screens, navigation, gating, hash, insets) · ModuleNav.js · WorksCited.js
+               VideoPlayer.js · DevTools.js (dev only, lazy-loaded)
+               steps/ index.js (dispatch, modes, hints) · reading.js · video.js · scene.js
+  styles/      base.css (tokens, layers) · glass.css · layout.css · steps.css
+```
+
+---
+
+## 4. Content: JSON schema
+
+All text lives in `public/json/` and is fetched through `BASE_URL` with `cache: 'no-cache'`. Every text field is `[PLACEHOLDER]` until the authors write it.
+
+**`site.json`**: `{ "title", "subtitle", "completionTitle", "completionBody" }` (landing screen, browser tab title, completion screen).
+
+**`modules.json`**: array, sorted by `order` at load:
+```json
+{ "id": "placeholder-module-1", "title": "[PLACEHOLDER]", "order": 1, "file": "placeholder-module-1.json" }
+```
+`file` is relative to `public/json/modules/` and should be `<id>.json`.
+
+**`modules/<id>.json`**: array of steps, sorted by `order`. Every step has `id`, `order`, `type` plus:
+
+| type | fields | completion rule |
+| --- | --- | --- |
+| `text` | `body` | scrolled to the end (immediately if it fits) |
+| `quote` | `text`, `sourceId` (→ works-cited id), `location` (page number, or timestamp for film/TV) | same as text |
+| `video` | `file`, `poster`, `captions` (.vtt), `mustWatch` (true/false) | `mustWatch: true` → video ended; `false` → on open |
+| `animation` | `animationId` (registered in `src/scenes/index.js`) | the animation finishes |
+| `interaction` | `interactionId` (registered in `src/scenes/index.js`) | the interaction calls `complete()` |
+
+Video fields are file names only (no paths): `file` in `assets/videos/`, `poster` in `assets/videos/posters/`, `captions` in `assets/videos/captions/`.
+
+**`works-cited.json`**: array of `{ "id": "placeholder-source-1", "mla": "[PLACEHOLDER]" }`. If a quote's `sourceId` has no match, the browser logs `console.error` naming the quote (`[works-cited] Quote "<module>/<step>" ...`) and `npm run validate` fails.
+
+**Text formatting** (all JSON text is HTML-escaped first): `*italic*` (MLA titles), `**bold**`, `\*` literal asterisk, blank line = new paragraph, newline = line break.
+
+**Current data is test scaffolding only:** 3 placeholder modules exercise every step type; `placeholder-source-1..3` are placeholder citations; `dev-rig-showcase` and `dev-input-test` are test scenes. Replace them when real content arrives.
+
+How to add a module: add it to `modules.json` → create `modules/<id>.json` → `npm run validate`.
+
+---
+
+## 5. Videos
+
+- **Location:** `public/assets/videos/` → served at `BASE_URL + 'assets/videos/<file>'` from GitHub Pages' CDN (supports HTTP range requests, so seeking works).
+- **Format rules (enforced by `npm run validate`, which fails the deploy):** H.264 MP4, max 720p tall, **under 50 MB** (50,000,000 bytes, stricter than GitHub's 50 MiB warning), and **faststart** (moov before mdat). Keep the whole `public/` under ~750 MB (GitHub Pages limit: 1 GB). Do not use Git LFS (Pages deploys and LFS bandwidth quotas don't mix well); if LFS is ever used, add `lfs: true` to the checkout step.
+- **Encode:**
+  ```
+  ffmpeg -i input.mov -c:v libx264 -profile:v high -level 4.0 -pix_fmt yuv420p -vf "scale=-2:720" -r 30 -crf 23 -preset slow -c:a aac -b:a 128k -movflags +faststart output.mp4
+  ```
+  Too big? Raise `-crf` (26–28) or target a bitrate: video kbps ≈ 45 × 8000 ÷ seconds − 128.
+- **Posters:** JPG/WebP, 1280×720, under ~200 KB. **Captions:** WebVTT files that start with `WEBVTT`. **Names:** lowercase-kebab-case, no spaces.
+- **Player behavior (`src/ui/VideoPlayer.js`):** the `<video>` is created with `preload="none"`; when the user reaches the step, `activate()` sets `preload="auto"` and the source. Only one video exists at a time; leaving the step pauses it, removes `src` and calls `load()` (aborts the download, frees the decoder). Native controls, `playsinline`, captions via `<track default>`, no autoplay, no download button, no picture-in-picture. `mustWatch` blocks seeking past the furthest point watched (1 s tolerance) until the video has ended once.
+- **Render loop:** pauses (reason `'video'`) when playback starts; resumes when the video ends or the step closes. Pausing the video mid-way keeps the loop paused (the video covers the stage).
+- **Failure modes:** a `[PLACEHOLDER]` file shows a placeholder frame and counts as complete (testing is never blocked). A load error shows Retry and also counts as complete, so a network problem can never trap a user.
+
+---
+
+## 6. 3D stage and performance (`src/three/Stage.js`)
+
+- One `WebGLRenderer` + `CSS2DRenderer` (labels), one scene, one render loop (`renderer.setAnimationLoop`). Per-frame work: `stage.addUpdate(fn)` → `fn(dt, elapsed)`. Step content goes in `stage.content` (cleared between steps).
+- **Pause reasons:** `'hidden'` (tab hidden, `visibilitychange`), `'video'`, `'context'` (WebGL context lost → resumes when restored). The loop runs only when no reason is active, so systems never undo each other.
+- **Pixel ratio:** `min(devicePixelRatio, 2)`, re-applied on every resize (monitor changes).
+- **Frame limiter (target 60):** a display frame is skipped only if less than 66% of the 16.7 ms target has passed. Result: 60–90 Hz displays render every frame (no judder), 120 Hz → 60 fps, 144 Hz → 72 fps (even pacing beats an exact 60 with uneven frames). `dt` is clamped to 0.1 s and reset after pauses.
+- **Measured (desktop, 144 Hz):** 72 fps, 0.4–0.9 ms CPU per frame, 148 draw calls with all 7 characters.
+- **Camera:** scenes call `stage.setCameraPose({ position, target, fov }, seconds)`; leaving a scene step eases back to `DEFAULT_CAMERA`. Gentle idle drift (off with `prefers-reduced-motion`).
+- **View insets:** `App` reports which window areas are covered by UI (top bar, desktop sidebar, bottom card in scene mode); the stage shifts the projection (`setViewOffset`) so 3D content is framed in the visible area, and widens the FOV when the visible area is narrower than 16:10 (phones in portrait still see every character).
+- **No WebGL:** `NullStage` stand-in; text/video steps still work, scene steps show a notice and count as complete.
+- **Environment (`environment.js`):** dark navy background + fog, hemisphere/key/rim lights, glowing floor disc and ring, 5 additive glow orbs, 220 drifting particles. The orbs exist so the frosted-glass panels have color to blur. Blob shadows instead of real-time shadow maps (cheaper, stylized).
+
+---
+
+## 7. Characters (`src/characters/`)
+
+- **One shared figure** (`rig.js`): `root → hips → spine → head`, `spine → upperArmL/R → lowerArmL/R → handL/R (sockets)`, `hips → upperLegL/R → lowerLegL/R`.
+- **Conventions:** figure faces **+Z**; its **left is +X** (`L` joints); every joint's rest rotation is identity (standing, arms down), so clips are rest-relative; joint names are camelCase because three.js animation tracks reserve `.` in node names.
+- **Look:** stylized capsules/spheres, small eyes on the +Z side (shows facing), accent collar and feet, blob shadow. Geometry is cached and shared; each character gets its own materials (so one can flash or fade alone).
+- **Definitions** (`characters.js`): `sartre`, `camus`, `deBeauvoir`, `fanon`, `sisyphus`, `evelyn`, `michael`, each with `label`, `colors` (top, bottom, accent) and `proportions`. **Colors and proportions are arbitrary visual identifiers**, not interpretations, and the figures are abstract, not modeled on real people or actors. **Skin is the same neutral mannequin grey for everyone** on purpose; how each figure is represented is the authors' decision.
+- **Floating name label** (`label.js`): HTML pill positioned by `CSS2DRenderer` above the head, bobbing via CSS. No backdrop blur (cheap with many labels). `Character.dispose()` removes the label element explicitly (removing the root alone leaves it on screen).
+- **API:** `createCharacter('sartre')` or `createCharacter({ id, label, colors, proportions })` → `character.root`, `.joints`, `.sockets`, `.play()`, `.stop()`, `.attach(prop, 'handR')`, `.setTimeScale()`, `.update(dt)`, `.dispose()`.
+- **Props** (`props.js`): `createSword()`, grip at the socket origin, blade along +Z, with `userData.base` / `userData.tip` markers for blade-contact checks or trails.
+
+---
+
+## 8. Animation (`src/animation/`)
+
+- **Moves are data** (`moves.js`, `registerMoves({...})`): `{ duration, loop, fade, tracks: { joint: { rot: [[t, [xDeg, yDeg, zDeg], ease?]], pos: [[t, [x, y, z], ease?]] } } }`. Rotations are Euler XYZ degrees from rest; positions are offsets from rest in meters for the default build. Eases: `inOut` (default), `in`, `out`, `linear`, `step`. The axis cheat sheet is at the top of `moves.js`.
+- **Clips** (`clips.js`): each move becomes a `THREE.AnimationClip` per character (cached): rotation keys become quaternions; easing is baked at 30 fps with slerp (three.js quaternion tracks only interpolate linearly); position offsets are scaled by the character's leg length. Unknown joint names warn once.
+- **Playback** (`Character.play(name, { fade, timeScale, weight, startAt, returnTo })`) through the character's own `THREE.AnimationMixer`: loops cross-fade; one-shots return a Promise (resolved `{ finished: true }` at the end or `{ finished: false }` if interrupted) and cross-fade back to the current loop (`returnTo: 'base'`), into another loop (`returnTo: 'moveName'`), or hold the final pose (`returnTo: null`). `await` makes sequencing easy.
+- **Core move:** `idle` (subtle breathing/sway). **Test-only moves:** `moves.dev.js` (`dev-raise-arm-r`, `dev-raise-arm-l`, `dev-squat`); delete once real moves exist. Sword moves go in their own file (e.g. `moves.sword.js`).
+- **Timeline** (`Timeline.js`): `.call(t, fn)`, `.tween(t, length, fn(k), ease)`, `.wait(t)`, `.onComplete(fn)`; drive it from `update(dt)`.
+
+---
+
+## 9. Input module (`src/input/InputManager.js`)
+
+The only place keys and on-screen buttons become **named actions**. Code never listens for raw keys.
+
+```js
+const controls = input.createContext('name', { actionName: { keys: ['KeyJ'], label: 'Button text', hint: 'J' } });
+controls.onPress('actionName', (e) => {});   // e = { action, context, source, code, time }
+controls.onRelease('actionName', (e) => {});
+controls.mountButtons(panelElement);          // glass buttons for the same actions
+controls.activate();                          // ... later: controls.dispose()
+```
+
+- Keys use `KeyboardEvent.code` (layout-independent). Auto-repeat is ignored; press/release always pair up; `isDown(action)` reports held state; window blur releases everything.
+- **Context stack:** only the most recently activated context receives keys (e.g. the Works Cited dialog pushes an empty context so fight keys can't fire behind it).
+- **Timing windows:** every event has a `performance.now()`-based `time`; `pressedWithin(action, ms)` and `consumePress(action, ms)` support "press within N ms" choreography.
+- Buttons react on `pointerdown` (no touch delay), work from the keyboard (Tab + Enter/Space), suppress the long-press menu, and show `.is-active` while held (also when the key is used). `setEnabled()` / `setActionEnabled()` gate input; `trigger(action)` fires one programmatically.
+- Ctrl/Alt/Meta shortcuts and typing in form fields are never intercepted.
+
+---
+
+## 10. Scenes: animation and interaction steps (`src/scenes/`)
+
+Contract (`registry.js`): a scene is `factory(ctx) → controller`.
+- `ctx = { stage, panel, complete(), setProgress(k), wasComplete, dev }`. `panel` is the step card's area for the scene's own UI.
+- `controller = { update?(dt, elapsed), dispose() }`. `dispose()` must remove everything the scene added (characters, input contexts, DOM).
+- Register each scene with one line in `src/scenes/index.js` (the single list of valid `animationId` / `interactionId` values). Unregistered ids log a console error at startup and count as complete when reached.
+- Animation steps get a progress bar and a Replay button after finishing; the step view disposes the scene, clears `stage.content` and resets the camera on exit.
+
+**Sword fight: what exists, what's pending.** Ready: shared rig and sockets, sword prop with tip/base markers, reusable keyframe moves through `AnimationMixer`, Promise-based one-shots, per-character time scale, input contexts with on-screen buttons and timing windows, the interaction lifecycle. Pending a future prompt: which two characters, the input/action list, the sword moves, and the choreography. Register it as `interactions.register('sword-fight', ...)` in `src/scenes/index.js`.
+
+---
+
+## 11. UI, glassmorphism, responsive
+
+- **Layers:** `#stage` (canvas) → `#labels` (CSS2D) → `#app` (UI; empty areas pass pointer events through to the canvas).
+- **Glass** (`.glass`): translucent gradient + `backdrop-filter: blur(18px) saturate(150%)` + light edge + soft shadow. Used only on large panels (top bar, sidebar, step card, nav bar, dialogs), never on small repeated elements, because backdrop blur re-blurs the live canvas every frame. Blur drops to 10px on phones. Solid fallback when `backdrop-filter` is unsupported or `prefers-reduced-transparency` is set.
+- **Screens** (`#app[data-screen]`): `landing` (Begin / Continue / Review), `step`, `complete`. **Step modes** (`data-mode`): `reading` (centered card), `video` (wide card; the 16:9 frame fits the window), `scene` (compact card at the bottom so the 3D shows).
+- **Layout:** ≥ 1024px: top bar + permanent sidebar (module list with locked/open/complete states, step list for the current module). < 1024px: sidebar becomes a drawer (menu button, scrim, Esc closes, `inert` when closed). < 768px: icon-only buttons, smaller labels, tighter spacing.
+- **Accessibility:** real buttons, 44px touch targets, `:focus-visible` rings, focus moves to the new step's content, `aria-live` announcements, native `<dialog>` for Works Cited (focus kept inside, Esc closes), `prefers-reduced-motion` honored. System font stacks only (no font downloads).
+- **Works Cited:** entries sorted alphabetically (ignoring a leading quote mark or A/An/The), hanging indent, `*titles*` in italics.
+
+---
+
+## 12. Progress and navigation (`src/state/progress.js`, `src/ui/App.js`)
+
+- Module 1 is always unlocked; module N unlocks when all steps of the earlier modules are complete. Inside a module, step K opens once steps 1..K-1 are complete. **Next is disabled until the current step is complete** (a hint explains why); on the last step it reads "Finish".
+- Progress is saved in `localStorage` (`mol-final:progress:v1`, version suffix bumps if the shape changes); keys that no longer exist in the content are ignored. "Continue" resumes at the first incomplete step.
+- The URL hash mirrors the open step (`#/<moduleId>/<stepId>`) via `history.replaceState`; deep links to locked steps are ignored.
+
+---
+
+## 13. Developer mode (`?dev=1`)
+
+Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, triangles, or pause reasons), a jump-to-any-step menu, **Complete step** and **Reset progress**, and the count of content problems found at startup. Dev progress lives in memory only (real saved progress is never touched). Next-button gating still applies so completion rules can be tested. `DevTools.js` is lazy-loaded (regular visitors never download it); `window.__orientation` exposes `{ app, stage, progress, content, input, animations, interactions }` for console debugging.
+
+---
+
+## 14. Design decisions (with reasons)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| 1 | Vite + plain JS, no UI framework | Small bundle, nothing to learn beyond JS/DOM, as requested |
+| 2 | three.js in its own chunk | Its file hash survives app changes, so returning visitors keep it cached |
+| 3 | All URLs via `BASE_URL` helpers | Identical paths on localhost and GitHub Pages |
+| 4 | Load every JSON file up front, in parallel | Files are tiny; lets startup validation check every quote's source |
+| 5 | `fetch(..., { cache: 'no-cache' })` for JSON | GitHub Pages caches for 10 min; revalidation keeps content in step with new code |
+| 6 | Added `site.json` | Keeps landing/completion text out of code ("all content lives in /public/json") |
+| 7 | Text/quote steps complete when scrolled to the end | Mirrors orientation modules without inventing timers |
+| 8 | Placeholder or failed video counts as complete | Testing is never blocked and users can never get stuck |
+| 9 | `mustWatch` seek guard; no autoplay; no PiP/download | Enforces watching; predictable start; no detached video outliving its step |
+| 10 | Named pause reasons for the render loop | Video, hidden tab and context loss can't resume each other's pauses |
+| 11 | 66% frame-skip limiter | Never stutters 60–90 Hz screens; halves 120 Hz+; saves laptop battery |
+| 12 | View insets + FOV widening | 3D content stays centered in the visible area on every screen shape |
+| 13 | Blob shadows, sprites, no shadow maps | Keeps 60 fps headroom on integrated GPUs |
+| 14 | Glow orbs in the background | Glassmorphism needs colorful content behind the frosted panels |
+| 15 | One rig, identity rest pose, +Z forward, camelCase joints | Any move plays on any character; names are valid three.js track paths |
+| 16 | Per-character materials, shared geometry | Individual effects (hit flash, fade) without extra GPU memory |
+| 17 | Neutral grey skin for all; arbitrary colors/proportions | Avoids Claude making representation or interpretive choices; authors decide |
+| 18 | CSS2D HTML labels without blur | Sharp text at any pixel ratio; cheap per frame |
+| 19 | Moves as data + baked easing + scaled position keys | Reusable across builds; smooth motion despite linear quaternion tracks |
+| 20 | Promise-returning one-shots | Choreography can be written with `await` instead of nested callbacks |
+| 21 | Input contexts with a stack, `code`-based keys, timestamps | One module for keys + buttons; layout-independent; timing windows for the fight |
+| 22 | Scene registry with one index file | One place lists every valid id; JSON stays declarative |
+| 23 | Native `<dialog>` for Works Cited | Built-in focus trap, Esc, backdrop |
+| 24 | localStorage progress; dev mode in memory | Orientation-style resume; testing never corrupts real progress |
+| 25 | Hash deep links with `replaceState` | Refresh keeps your place; browser Back doesn't fight the gated flow |
+| 26 | Lazy-loaded dev tools | Zero cost for regular visitors |
+| 27 | `validate-content.mjs` in CI; deploy fails on errors | Uncited quotes, missing files, oversized/non-faststart/non-H.264 videos never reach the live site |
+| 28 | Actions: checkout@v7, setup-node@v7 (Node 22, npm cache), configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 | Latest majors (Dec 2026); deploy from `dist/` without a gh-pages branch |
+| 29 | No Git LFS for videos | Pages + LFS quotas are fragile; 50 MB files are fine in plain git |
+| 30 | README.md added | Human setup steps on the GitHub repo page |
+
+Open decisions for the authors (no defaults should be assumed): real modules/titles/order; works-cited entries; site texts; videos; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
+
+---
+
+## 15. Chat log format (`chatlogs.md`)
+
+Append (never rewrite) one entry per prompt:
+
+```
+## Entry N
+
+**Prompt received:** YYYY-MM-DD HH:MM:SS TZ (UTC±hh:mm)
+
+### Prompt (verbatim)
+<the complete prompt, in a fenced block>
+
+**Response given:** YYYY-MM-DD HH:MM:SS TZ (UTC±hh:mm)
+
+### Response (verbatim)
+<the complete final response text>
+```
+
+Get timestamps from the shell (`date "+%Y-%m-%d %H:%M:%S %Z (UTC%z)"`). Write the entry after the work is done and before sending the response, and make the logged response identical to the one sent.
+
+---
+
+## 16. Deployment
+
+1. One time: GitHub repo → **Settings → Pages → Source: GitHub Actions**.
+2. Every push to `main` runs `.github/workflows/deploy.yml`: `npm ci` → `npm run validate` → `npm run build` → upload `dist/` → deploy. It can also be started manually (Run workflow). Deploys never overlap (concurrency group `pages`).
+3. The repository must keep the name `mol-final-robert-charlie`, or `base` in `vite.config.js` must change with it.
+4. Dotfiles (e.g. `.gitkeep`) are not uploaded by `upload-pages-artifact` v4+; nothing depends on them.
