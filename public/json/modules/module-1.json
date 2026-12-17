@@ -3,80 +3,134 @@
     "id": "intro",
     "order": 1,
     "type": "text",
-    "body": "[PLACEHOLDER]"
+    "body": "This is my brother, Christopher Dann. He is currently in medical school and is hoping to go into trauma surgery. Similar to Sartre’s idea that Existentialism is a form of Humanism, as he states, “Our responsibility is greater than what we had supposed, for it concerns mankind as a whole” (7). He finds value in a responsibility that reaches beyond what directly impacts him."
   },
   {
     "id": "segment-1-video",
     "order": 2,
     "type": "video",
-    "file": "[PLACEHOLDER]",
+    "file": "dann-interview-clip-02.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
     "mustWatch": true
   },
   {
-    "id": "segment-1-quote",
+    "id": "segment-1-quote-1",
     "order": 3,
     "type": "quote",
-    "text": "[PLACEHOLDER]",
-    "sourceId": "placeholder-source-1",
-    "location": "[PLACEHOLDER]"
+    "text": "“He achieves liberty only through a continual reaching out toward other liberties” ( De Beauvoir 16).",
+    "sourceId": "de-beauvoir",
+    "location": 16
+  },
+  {
+    "id": "segment-1-quote-2",
+    "order": 4,
+    "type": "quote",
+    "text": "“Nihilism is not overcome by arguments or analysis; it is tamed by love and care” (West 48).",
+    "sourceId": "west",
+    "location": 48
   },
   {
     "id": "segment-1-analysis",
-    "order": 4,
+    "order": 5,
     "type": "analysis",
-    "body": "[PLACEHOLDER]"
+    "body": "Both he and De Beauvoir believe that becoming yourself fully means reaching out to others, and that what is given is reciprocated. This is what helps people like him get through harder, seemingly meaningless times; the reciprocated love and care is what holds back this Nihilism. He also draws parallels to Everything Everywhere All at Once, in which they reveal, through Evelyn and Jobu Tupaki, that love is the only thing that can thwart the everything bagel. When Evelyn tries to fight with force, she fails, and it is not until she uses love that everything is fixed."
   },
   {
     "id": "segment-2-video",
-    "order": 5,
+    "order": 6,
     "type": "video",
-    "file": "[PLACEHOLDER]",
+    "file": "dann-interview-clip-04.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
     "mustWatch": true
   },
   {
     "id": "segment-2-quote",
-    "order": 6,
+    "order": 7,
     "type": "quote",
-    "text": "[PLACEHOLDER]",
-    "sourceId": "placeholder-source-2",
-    "location": "[PLACEHOLDER]"
+    "text": "“There is no possibility of measuring the happiness of others, and it is always easy to describe as happy the situation in which one wishes to place them” (15).",
+    "sourceId": "de-beauvoir",
+    "location": 15
   },
   {
     "id": "segment-2-analysis",
-    "order": 7,
+    "order": 8,
     "type": "analysis",
-    "body": "[PLACEHOLDER]"
+    "body": "De Beauvoir warns against deciding what inherently makes others happy. Similarly, my brother uses his time with patients to listen and gain perspective on how they truly believe the simple things in life give it meaning: simple pleasures. What De Beauvoir says is like the creation of the “fake good place.” Michael created the world based on what typically makes people happy, but the emptiness each character experiences reveals that knowing what makes people happy cannot be taken for granted; you must listen."
   },
   {
     "id": "segment-3-video",
-    "order": 8,
+    "order": 9,
     "type": "video",
-    "file": "[PLACEHOLDER]",
+    "file": "dann-interview-clip-06.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
     "mustWatch": true
   },
   {
     "id": "segment-3-quote",
-    "order": 9,
+    "order": 10,
     "type": "quote",
-    "text": "[PLACEHOLDER]",
-    "sourceId": "placeholder-source-3",
-    "location": "[PLACEHOLDER]"
+    "text": "“It is not a mysterious essence that compels men and women to act in good or in bad faith; it is their situation that inclines them more or less towards the search for truth” (De Beauvoir 14).",
+    "sourceId": "de-beauvoir",
+    "location": 14
   },
   {
     "id": "segment-3-analysis",
-    "order": 10,
+    "order": 11,
     "type": "analysis",
-    "body": "[PLACEHOLDER]"
+    "body": "He talks about not being the best candidate to speak about living through adversity, as he believes he had a privileged upbringing. It connects to De Beauvoir by showing how his ideal circumstances make it easier to help others; he wasn’t simply born with a purpose in helping others."
+  },
+  {
+    "id": "segment-4-video",
+    "order": 12,
+    "type": "video",
+    "file": "dann-interview-clip-08.mp4",
+    "poster": "[PLACEHOLDER]",
+    "captions": "[PLACEHOLDER]",
+    "mustWatch": true
+  },
+  {
+    "id": "segment-4-quote",
+    "order": 13,
+    "type": "quote",
+    "text": "“The man whose blood is poor is not a coward for all that, for what produces cowardice is the act of giving up or giving away; and a temperament is not an action” (Sartre 14).",
+    "sourceId": "sartre",
+    "location": 14
+  },
+  {
+    "id": "segment-4-analysis",
+    "order": 14,
+    "type": "analysis",
+    "body": "Christopher never gave up despite living with the feeling of athletic inferiority; he learned to find his own unique strengths and even became a collegiate athlete himself. Sartre would support this, as he is not showing cowardice by embracing who he is and not trying to become somebody else."
+  },
+  {
+    "id": "segment-5-video",
+    "order": 15,
+    "type": "video",
+    "file": "dann-interview-clip-10.mp4",
+    "poster": "[PLACEHOLDER]",
+    "captions": "[PLACEHOLDER]",
+    "mustWatch": true
+  },
+  {
+    "id": "segment-5-quote",
+    "order": 16,
+    "type": "quote",
+    "text": "\"If I could relive my life one more time and change one thing… I would try and be nicer to myself… that can also come out in really high standards for others because of how harsh of a critic I am to myself.\"",
+    "sourceId": "dann-interview",
+    "location": "2:07-2:25"
+  },
+  {
+    "id": "conclusion",
+    "order": 17,
+    "type": "analysis",
+    "body": "Our question was built off of Nietzsche’s idea of eternal recurrence: \"This life, as you live it at present, and have lived it, you must live it once more, and also innumerable times…\" and \"…how would you have to become favorably inclined to yourself and to life, so as to long for nothing more ardently than for this last eternal sanctioning and sealing?” (Gay Science 7).\n\nChristopher overlaps with Nietzsche in “favorably inclin[ing] to yourself,” where he wishes he would be nicer to himself. It argues that whatever you hold yourself to, you hold others to as well, which can lead to unwanted negativity and judgment. However, his high standards are not entirely bad, as Nietzsche praises those who hold themselves to a similar standard, raising the question: did that harshness make him excellent?\n\nThroughout his interview, Christopher demonstrates that a single meaning isn’t given to us; it is made through experiences and choices. Working a job that is fully revolved around helping others, he finds a sense of purpose by expanding beyond himself and listening to others. Living a life that serves others is aspirational, in my opinion."
   },
   {
     "id": "quiz",
-    "order": 11,
+    "order": 18,
     "type": "quiz",
     "quizId": "module-1"
   }

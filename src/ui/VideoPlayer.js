@@ -5,7 +5,7 @@ import { captionsUrl, posterUrl, videoUrl } from '../core/paths.js';
 /**
  * Plays one video step. Built for GitHub Pages hosting and page stability:
  *
- *  - Files are self-hosted in public/assets/videos (H.264 MP4, 720p, < 50 MB,
+ *  - Files are self-hosted in public/assets/videos (H.264 MP4, up to 720p, any shape, < 50 MB,
  *    "faststart" so playback can begin before the whole file arrives; GitHub
  *    Pages supports HTTP range requests, so seeking works).
  *  - The <video> is created with preload="none". Nothing downloads until
@@ -65,6 +65,13 @@ export class VideoPlayer {
     }
     frame.append(video);
     this.video = video;
+
+    // Size the frame to the video's own shape (portrait phone clips included).
+    this.#on(video, 'loadedmetadata', () => {
+      if (video.videoWidth > 0 && video.videoHeight > 0) {
+        frame.style.setProperty('--video-ar', (video.videoWidth / video.videoHeight).toFixed(4));
+      }
+    });
 
     this.#on(video, 'play', () => this.stage.pause('video'));
     this.#on(video, 'ended', () => {

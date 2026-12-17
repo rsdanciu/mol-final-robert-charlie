@@ -14,6 +14,7 @@ These come from Robert's original prompt and override everything else, including
    - Never invent module names, topics or module order. Titles and order come from Robert (section 4).
    - Never write quiz questions, choices or answers, and never pick a `correctIndex` for a real question.
    - All of that is written by the authors (Robert and Charlie) and added manually.
+   - **When the authors supply finished text, place it EXACTLY as given**: no rewording, no spelling, grammar, punctuation or quotation-mark fixes (Grammarly is their tool, not Claude's). Only leading/trailing whitespace may be trimmed. Build the JSON from the prompt text programmatically and check that every field is an exact substring of the prompt (as done for Module 1).
    - The course policy (summarized): no person or AI may generate ideas OR language for submitted work. That includes re-typing or rewording AI text, asking AI for ideas, evidence, analysis, connections, structure or transitions, and accepting AI suggestions on the work. Spelling/typo fixes with the school-approved Grammarly are allowed. If a request would cross this line, say so and decline that part.
 3. **No filler content.** Every content field holds exactly `[PLACEHOLDER]` until the authors fill it in. Never write sample quotes, analysis or summaries, not even as examples. Interface labels ("Next", "Back", "Works Cited", "Step 2 of 4") are UI, not content.
 4. **Document every design choice** with its reason: update section 14 of this file in the same change.
@@ -120,7 +121,7 @@ Video fields are file names only (no paths): `file` in `assets/videos/`, `poster
 ```
 Exactly 5 questions, each with exactly 4 choices and a `correctIndex` from 0 to 3 (0 = first choice). **Every `correctIndex` is currently 0 as a stand-in;** the authors must set the real one with each question, and validation cannot tell a stand-in 0 from a real one.
 
-**`works-cited.json`**: array of `{ "id": "placeholder-source-1", "mla": "[PLACEHOLDER]" }`. If a quote's `sourceId` has no match, the browser logs `console.error` naming the quote (`[works-cited] Quote "<module>/<step>" ...`) and `npm run validate` fails.
+**`works-cited.json`**: array of `{ "id": "sartre", "mla": "[PLACEHOLDER]" }`. Ids: `sartre`, `de-beauvoir`, `west`, `nietzsche`, `dann-interview` (Module 1, MLA entries still to be written by the authors; one id per author, split an id if an author is cited from two works) and `placeholder-source-1..3` (Module 2 scaffolding). If a quote's `sourceId` has no match, the browser logs `console.error` naming the quote (`[works-cited] Quote "<module>/<step>" ...`) and `npm run validate` fails.
 
 **Text formatting** (all JSON text is HTML-escaped first): `*italic*` (MLA titles), `**bold**`, `\*` literal asterisk, blank line = new paragraph, newline = line break.
 
@@ -128,18 +129,20 @@ Exactly 5 questions, each with exactly 4 choices and a `correctIndex` from 0 to 
 
 | Module | Title | Focus | Steps now |
 | --- | --- | --- | --- |
-| `module-1` | Caring for those around you: the life of a future doctor | interview with Charlie's brother | intro, 3 segments, quiz |
+| `module-1` | Caring for those around you: the life of a future doctor | interview with Christopher Dann (Charlie's brother) | **complete except the quiz and works-cited entries**: intro, 5 segments, conclusion, quiz |
 | `module-2` | A dive into communism: essence vs existence | interview with Robert's grandmother | intro, 3 segments, quiz |
 | `module-3` | Swordfight | interactive sword fight (**do not build until its prompt**) | quiz only |
 
 - The "Focus" column is background from the prompt. It is not shown on the site; the intro text is the authors' to write.
 - **Intro:** a `text` step with information about the person.
-- **Segment = three consecutive steps: `video` (interview clip, `mustWatch: true`) → `quote` → `analysis`.** Modules 1 and 2 will have 3 to 4. Any number works: nothing in the code counts segments. Step ids are `segment-<n>-video`, `segment-<n>-quote`, `segment-<n>-analysis`.
-- **To add a segment:** insert the three steps before the quiz, renumber the `order` values after them, and run `npm run validate`.
+- **Segment = consecutive steps: `video` (interview clip, `mustWatch: true`) → one or more `quote` → `analysis`.** Any number of segments works: nothing in the code counts them. Step ids are `segment-<n>-video`, `segment-<n>-quote` (`-quote-1`, `-quote-2` when a segment has several), `segment-<n>-analysis`.
+- **To add a segment:** insert its steps before the quiz, renumber the `order` values after them, and run `npm run validate`.
+- **Module 1 (prompt 5):** `intro` (text) → segments 1–5 (clips `dann-interview-clip-02/04/06/08/10.mp4`; segment 1 has two quotes, de Beauvoir and West; segment 5's quote is Christopher's own words from clip 10, `sourceId: dann-interview`, `location` = the interview timestamp 2:07-2:25) → `conclusion` (an `analysis` step, so Janet narrates it; it follows segment 5's quote and so also closes that segment) → `quiz`. Source ids follow the author named in each citation or analysis; the clip 4 quote "(15)" is attributed to `de-beauvoir` because its analysis names de Beauvoir. Interview timestamps from the prompt: clip 02 = 0:12-0:32, 04 = 0:53-1:05, 06 = 1:15-1:20, 08 = 1:26-1:40, 10 = 2:07-2:25 (the files are already cut to these).
+- **Quotes written with their own quotation marks** (and in-text citation, as in Module 1) are shown exactly as written: no added marks, no decorative mark, no repeated location; the caption shows only the works-cited entry. Quotes without marks still get “ ” and the location.
 - **Quiz:** exactly one per module, always the last step.
 - `npm run validate` fails on an analysis that isn't preceded by a video and a quote, a segment clip without `mustWatch: true`, a missing, misplaced or malformed quiz. It warns about a video that doesn't start a segment (allowed, in case Module 3 needs one).
 
-**Still scaffolding:** every body, quote, location, video file, quiz question and choice, plus `subtitle`, `completionTitle` and `completionBody`, is `[PLACEHOLDER]`. `placeholder-source-1..3` are placeholder citations that the quotes of both modules share. Each module gets its final content in its own prompt.
+**Still scaffolding:** all of Module 2 and 3's texts and videos, every quiz question and choice, every works-cited `mla`, Module 1's video posters and captions, plus `subtitle`, `completionTitle` and `completionBody`, are `[PLACEHOLDER]`. `placeholder-source-1..3` are Module 2's placeholder citations. Each module gets its final content in its own prompt.
 
 How to add a module: add it to `modules.json` → create `modules/<id>.json` and `quizzes/<id>.json` → `npm run validate`.
 
@@ -159,14 +162,14 @@ How to add a module: add it to `modules.json` → create `modules/<id>.json` and
 ## 5. Videos
 
 - **Location:** `public/assets/videos/` → served at `BASE_URL + 'assets/videos/<file>'` from GitHub Pages' CDN (supports HTTP range requests, so seeking works).
-- **Format rules (enforced by `npm run validate`, which fails the deploy):** H.264 MP4, max 720p tall, **under 50 MB** (50,000,000 bytes, stricter than GitHub's 50 MiB warning), and **faststart** (moov before mdat). Keep the whole `public/` under ~750 MB (GitHub Pages limit: 1 GB). Do not use Git LFS (Pages deploys and LFS bandwidth quotas don't mix well); if LFS is ever used, add `lfs: true` to the checkout step.
+- **Format rules (enforced by `npm run validate`, which fails the deploy):** H.264 MP4, max 720p (the **shorter** side at most 720 px, so portrait phone video such as Module 1's 540×960 clips is fine), **under 50 MB** (50,000,000 bytes, stricter than GitHub's 50 MiB warning), and **faststart** (moov before mdat). Keep the whole `public/` under ~750 MB (GitHub Pages limit: 1 GB). Do not use Git LFS (Pages deploys and LFS bandwidth quotas don't mix well); if LFS is ever used, add `lfs: true` to the checkout step.
 - **Encode:**
   ```
   ffmpeg -i input.mov -c:v libx264 -profile:v high -level 4.0 -pix_fmt yuv420p -vf "scale=-2:720" -r 30 -crf 23 -preset slow -c:a aac -b:a 128k -movflags +faststart output.mp4
   ```
   Too big? Raise `-crf` (26–28) or target a bitrate: video kbps ≈ 45 × 8000 ÷ seconds − 128.
 - **Posters:** JPG/WebP, 1280×720, under ~200 KB. **Captions:** WebVTT files that start with `WEBVTT`. **Names:** lowercase-kebab-case, no spaces.
-- **Player behavior (`src/ui/VideoPlayer.js`):** the `<video>` is created with `preload="none"`; when the user reaches the step, `activate()` sets `preload="auto"` and the source. Only one video exists at a time; leaving the step pauses it, removes `src` and calls `load()` (aborts the download, frees the decoder). Native controls, `playsinline`, captions via `<track default>`, no autoplay, no download button, no picture-in-picture. `mustWatch` blocks seeking past the furthest point watched (1 s tolerance) until the video has ended once.
+- **Player behavior (`src/ui/VideoPlayer.js`):** the `<video>` is created with `preload="none"`; when the user reaches the step, `activate()` sets `preload="auto"` and the source. Only one video exists at a time; leaving the step pauses it, removes `src` and calls `load()` (aborts the download, frees the decoder). Native controls, `playsinline`, captions via `<track default>`, no autoplay, no download button, no picture-in-picture. The frame takes the video's own shape from its metadata (`--video-ar`; 16:9 until known), so portrait clips are not letterboxed into a wide frame. `mustWatch` blocks seeking past the furthest point watched (1 s tolerance) until the video has ended once.
 - **Render loop:** pauses (reason `'video'`) when playback starts; resumes when the video ends or the step closes. Pausing the video mid-way keeps the loop paused (the video covers the stage).
 - **Failure modes:** a `[PLACEHOLDER]` file shows a placeholder frame and counts as complete (testing is never blocked). A load error shows Retry and also counts as complete, so a network problem can never trap a user.
 
@@ -246,7 +249,7 @@ Contract (`registry.js`): a scene is `factory(ctx) → controller`.
 
 Global: every `quote`, `analysis` and `janet` step in every module is narrated; no per-step setup.
 
-- **Parts** (`script.js`): the text is split automatically so no big block appears at once. A blank line always starts a new part; inside a paragraph whole sentences are packed into parts of at most `MAX_PART_WORDS` (40); a longer sentence is cut near a comma/semicolon/colon/dash. The words are never changed. Quotes get “ ” around the whole quotation and the citation (works-cited entry · location) under the last part.
+- **Parts** (`script.js`): the text is split automatically so no big block appears at once. A blank line always starts a new part; inside a paragraph whole sentences are packed into parts of at most `MAX_PART_WORDS` (40); a longer sentence is cut near a comma/semicolon/colon/dash. Quotes use `MAX_QUOTE_WORDS` (70) so a quotation stays in one piece; an ellipsis (…) never ends a sentence. The words are never changed. Quotes without their own marks get “ ” around the whole quotation and the citation (works-cited entry · location) under the last part; quotes written with marks are shown as written with the works-cited entry under them.
 - **Janet's choreography per part** (`Narrator.js`): she travels to a new spot, alternating sides (walks one time, teleports with sparkles the next); on her first appearance she pops in and waves; then she turns toward the text and opens an arm toward it while it appears. Clicking Janet makes her wave or twirl. She stays on stage between consecutive narrated steps (quote → analysis) and vanishes on other steps.
 - **Text reveal** (`TextPanel.js`): each part is drawn once to a canvas with the system fonts; every word is a quad in one mesh; a shader reveals the words in order (rise, blur-to-sharp, accent glow settling to white) over a rounded "glass" bubble drawn with a signed-distance shader; sparkles (`Sparkles.js`) appear at each word. All of it lives in `stage.overlay`, a screen-space scene drawn after the 3D scene.
 - **Layout:** inside `stage.viewRect` (the area not covered by UI). Wide: Janet in a side column, text in the rest. Tall/narrow (phones): Janet small at the bottom, text above. Text shrinks to fit; everything re-fits on resize.
@@ -336,8 +339,17 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 48 | Detail styles in the shared rig, used only by Janet | "Slightly more realistic" without breaking clip reuse or changing the other figures |
 | 49 | `janet` step type (`body`) with a spotlight | The requested Janet-specific portion; where it goes in a module is the authors' decision |
 | 50 | No sound (no "ding") | Autoplay rules and classroom settings; easy to add later with WebAudio |
+| 51 | Module 1 JSON generated from the prompt text and checked substring-by-substring | Guarantees the authors' words are placed exactly, with no retyping errors |
+| 52 | Segments may have several quotes | Segment 1 pairs de Beauvoir with West; each quote keeps its own works-cited link |
+| 53 | Conclusion is an `analysis` step with id `conclusion` | Janet narrates it like the rest; content order is exactly the prompt's |
+| 54 | Quotes with their own marks/citation shown verbatim | Adding marks or a second page number would change how the authors' citations read |
+| 55 | "720p" = shorter side ≤ 720 px | Portrait phone clips (540×960) are lighter than 720p; the old height check wrongly rejected them |
+| 56 | Video frame follows the file's aspect ratio | Portrait interviews fill the card's height instead of a narrow strip in a 16:9 box |
+| 57 | Clips renamed `dann-interview-clip-NN.mp4` | The project's lowercase naming rule; the clip number from the original name is kept |
+| 58 | One works-cited id per author, all `[PLACEHOLDER]` | Every citation links to an entry now; writing MLA entries is the authors' work |
+| 59 | Quotations up to 70 words stay in one part; "…" is not a sentence end | Splitting a quotation mid-sentence (Christopher's quote) reads badly |
 
-Open decisions for the authors (no defaults should be assumed): intro, quote and analysis texts; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
+Open decisions for the authors (no defaults should be assumed): Module 2's intro, quote and analysis texts and videos; all MLA works-cited entries; Module 1 video posters and captions; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
 
 ---
 

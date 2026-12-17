@@ -7,17 +7,22 @@ import { isPlaceholder, PLACEHOLDER } from '../core/config.js';
  * Splitting rules (automatic, so the JSON needs no special markup):
  *  - A blank line (new paragraph) always starts a new part.
  *  - Inside a paragraph, whole sentences are packed into parts of at most
- *    MAX_PART_WORDS words. A longer sentence is cut into near-equal pieces,
+ *    MAX_PART_WORDS words (MAX_QUOTE_WORDS for quotes, so a quotation stays in
+ *    one piece unless it is very long). A longer sentence is cut into near-equal pieces,
  *    at a comma, semicolon, colon or dash when one is close to the cut.
- *  - A single newline stays a line break inside its part.
+ *  - A single newline stays a line break inside its part. An ellipsis (…)
+ *    does not end a sentence.
  * Formatting is the same as everywhere else: *italic*, **bold**, \* for a
  * literal asterisk (see src/core/format.js).
  *
- * The words are never changed. Quotes get typographic quotation marks around
- * the whole quotation, and the citation (works-cited entry and location)
- * appears as a caption under the last part, as on the old quote card.
+ * The words are never changed. A quote that is written WITH its own
+ * quotation marks (and usually its in-text citation) is shown exactly as
+ * written, with only the works-cited entry as a caption. A quote written
+ * without marks gets typographic marks around the whole quotation and a
+ * caption with the works-cited entry and location.
  */
 export const MAX_PART_WORDS = 40;
+export const MAX_QUOTE_WORDS = 70;
 
 /** Interface labels shown on the text panel and the step card (UI, not content). */
 export const KIND_LABELS = Object.freeze({ quote: 'Quote', analysis: 'Analysis', janet: 'Janet' });
@@ -89,7 +94,7 @@ export function splitParagraph(tokens, max = MAX_PART_WORDS) {
   let current = [];
   for (const token of tokens) {
     current.push(token);
-    if (!token.br && /[.!?…]["'”’)\]]*$/.test(wordText(token))) {
+    if (!token.br && /[.!?]["'”’)\]]*$/.test(wordText(token)) && !/(\.\.\.|…)["'”’)\]]*$/.test(wordText(token))) {
       sentences.push(current);
       current = [];
     }
@@ -165,13 +170,17 @@ export function buildScript(step, { sourcesById, dev = false } = {}) {
   const kind = step.type;
   const source = kind === 'quote' ? step.text : step.body;
   const paragraphs = parseRich(isPlaceholder(source) ? PLACEHOLDER : source);
-  const parts = paragraphs.flatMap((p) => splitParagraph(p)).map((words) => ({ words, caption: null, plain: '' }));
+  const max = kind === 'quote' ? MAX_QUOTE_WORDS : MAX_PART_WORDS;
+  const parts = paragraphs.flatMap((p) => splitParagraph(p, max)).map((words) => ({ words, caption: null, plain: '' }));
   if (parts.length === 0) parts.push({ words: parseRich(PLACEHOLDER)[0], caption: null, plain: '' });
 
   if (kind === 'quote') {
-    addMark(parts[0].words.find((t) => !t.br), '“', 'start');
-    addMark(parts.at(-1).words.findLast((t) => !t.br), '”', 'end');
-    parts.at(-1).caption = citation(step, sourcesById, dev);
+    const verbatim = isVerbatimQuote(source);
+    if (!verbatim) {
+      addMark(parts[0].words.find((t) => !t.br), '“', 'start');
+      addMark(parts.at(-1).words.findLast((t) => !t.br), '”', 'end');
+    }
+    parts.at(-1).caption = citation(step, sourcesById, dev, !verbatim);
   }
   for (const part of parts) {
     part.plain = plainText(part.words) + (part.caption ? ` ${plainText(part.caption)}` : '');
@@ -186,10 +195,15 @@ function addMark(word, mark, where) {
   else run.text += mark;
 }
 
-/** "— <works-cited entry> · <location>", like the caption of the quote card. */
-function citation(step, sourcesById, dev) {
+/** True when the quote text brings its own opening quotation mark: it is then shown exactly as written. */
+export function isVerbatimQuote(text) {
+  return /^\s*["“‘']/.test(String(text ?? ''));
+}
+
+/** "— <works-cited entry> · <location>" (the location only when the text has no citation of its own). */
+function citation(step, sourcesById, dev, withLocation = true) {
   const source = sourcesById?.get(step.sourceId);
-  const location = String(step.location ?? '').trim();
+  const location = withLocation ? String(step.location ?? '').trim() : '';
   let entry;
   if (source) entry = parseRich(String(source.mla ?? '').replace(/\s*\n+\s*/g, ' '))[0] ?? [];
   else if (dev) entry = parseRich(`Missing works-cited entry "${step.sourceId}"`)[0];

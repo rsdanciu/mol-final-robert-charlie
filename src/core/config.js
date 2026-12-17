@@ -51,7 +51,8 @@ export const RENDER = Object.freeze({
 export const VIDEO_RULES = Object.freeze({
   /** "Under 50 MB" as decimal megabytes: stricter than GitHub's 50 MiB warning line. */
   maxBytes: 50_000_000,
-  maxHeight: 720,
+  /** "720p": the SHORTER side may be at most 720 px, so portrait phone video (e.g. 540x960) is allowed. */
+  maxShortSide: 720,
   /** Seconds a mustWatch video may be scrubbed past the furthest point already watched. */
   seekTolerance: 1.0,
 });

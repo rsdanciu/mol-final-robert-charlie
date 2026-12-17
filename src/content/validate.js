@@ -131,21 +131,28 @@ function validateSteps(mod, error, warn) {
 }
 
 /**
- * Segments: an interview clip, then a quote, then the analysis, as three
- * consecutive steps. A module may have any number of them; they are found by
- * their step types, so adding one only means adding three steps.
+ * Segments: an interview clip, then one or more quotes, then the analysis, as
+ * consecutive steps (video, quote, [quote...], analysis). A module may have
+ * any number of segments; they are found by their step types, so adding one
+ * only means adding its steps.
  */
 function validateSegments(mod, error, warn) {
   if (!Array.isArray(mod.steps)) return;
   const typeAt = (i) => mod.steps[i]?.type;
   mod.steps.forEach((step, i) => {
     const where = `Step "${mod.id}/${step?.id}"`;
-    if (step?.type === 'analysis' && !(typeAt(i - 1) === 'quote' && typeAt(i - 2) === 'video')) {
-      error(`${where}: an analysis must come right after a video and a quote (segment order: video, quote, analysis).`);
+    if (step?.type === 'analysis') {
+      let j = i - 1;
+      while (typeAt(j) === 'quote') j--;
+      if (j === i - 1 || typeAt(j) !== 'video') {
+        error(`${where}: an analysis must come right after a video and its quote(s) (segment order: video, quote(s), analysis).`);
+      }
     }
     if (step?.type !== 'video') return;
-    if (typeAt(i + 1) !== 'quote' || typeAt(i + 2) !== 'analysis') {
-      warn(`${where}: this video is not followed by a quote and an analysis, so it does not form a segment.`);
+    let j = i + 1;
+    while (typeAt(j) === 'quote') j++;
+    if (j === i + 1 || typeAt(j) !== 'analysis') {
+      warn(`${where}: this video is not followed by quote(s) and an analysis, so it does not form a segment.`);
     } else if (step.mustWatch !== true) {
       error(`${where}: segment clips must have "mustWatch": true.`);
     }

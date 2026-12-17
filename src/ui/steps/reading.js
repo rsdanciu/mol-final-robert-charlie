@@ -1,5 +1,6 @@
 import { h } from '../../core/dom.js';
 import { formatBlocks, formatInline } from '../../core/format.js';
+import { isVerbatimQuote } from '../../narration/script.js';
 
 /**
  * "text" steps, and the plain reading card that "quote", "analysis" and "janet"
@@ -28,11 +29,13 @@ export function quoteFigure({ step, sourcesById, dev }) {
     : dev
       ? h('span', { class: 'quote__missing' }, `Missing works-cited entry "${step.sourceId}"`)
       : null;
+  // A quote written with its own quotation marks and citation is shown exactly as written.
+  const verbatim = isVerbatimQuote(step.text);
   return h(
     'figure',
-    { class: 'quote' },
+    { class: `quote${verbatim ? ' quote--verbatim' : ''}` },
     h('blockquote', { class: 'quote__text', html: formatBlocks(step.text) }),
-    h('figcaption', { class: 'quote__caption' }, cite, h('span', { class: 'quote__location' }, String(step.location ?? ''))),
+    h('figcaption', { class: 'quote__caption' }, cite, verbatim ? null : h('span', { class: 'quote__location' }, String(step.location ?? ''))),
   );
 }
 

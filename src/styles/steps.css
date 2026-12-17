@@ -41,6 +41,15 @@
   opacity: 0.85;
 }
 
+/* Written with its own quotation marks: no decorative mark */
+.quote--verbatim::before {
+  content: none;
+}
+
+.quote--verbatim {
+  padding-top: 0;
+}
+
 .quote__text {
   margin: 0;
   font: italic 400 clamp(20px, 2vw, 26px) / 1.55 var(--font-read);
@@ -155,15 +164,16 @@
 
 .video-frame {
   position: relative;
-  /* Fit inside the window by width AND height, keeping 16:9 */
-  width: min(100%, calc((100vh - 270px) * 16 / 9));
-  width: min(100%, calc((100dvh - 270px) * 16 / 9));
+  /* Fit inside the window by width AND height, keeping the video's own shape
+     (--video-ar is set from the file's metadata; 16:9 until it is known; portrait works too) */
+  width: min(100%, calc((100vh - 270px) * var(--video-ar, 1.7778)));
+  width: min(100%, calc((100dvh - 270px) * var(--video-ar, 1.7778)));
   min-width: min(100%, 280px);
   margin: 0 auto;
   overflow: hidden;
   border-radius: var(--radius-md);
   background: #000;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--video-ar, 1.7778);
 }
 
 .video {

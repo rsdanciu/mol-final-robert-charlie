@@ -9,7 +9,8 @@
  *  - every module ends with a quiz, and every quiz file has the required shape
  *  - every quote's sourceId exists in works-cited.json
  *  - every referenced video / poster / captions file exists ([PLACEHOLDER] is skipped)
- *  - every MP4 in public/assets/videos is under 50 MB, H.264, at most 720p tall,
+ *  - every MP4 in public/assets/videos is under 50 MB, H.264, at most 720p (shorter side,
+ *    so portrait video works),
  *    and "faststart" (moov box before mdat, so playback starts before the full download)
  *  - the published site stays well under GitHub Pages' 1 GB limit
  */
@@ -123,7 +124,9 @@ for (const name of await listFiles(videoDir)) {
     continue;
   }
   if (!info.h264) logger.error(`[video] ${shown} is not H.264 (found: ${info.codecs.join(', ') || 'no video track'}).`);
-  if (info.height > VIDEO_RULES.maxHeight) logger.error(`[video] ${shown} is ${info.width}x${info.height}; the maximum is 720p.`);
+  if (Math.min(info.width, info.height) > VIDEO_RULES.maxShortSide) {
+    logger.error(`[video] ${shown} is ${info.width}x${info.height}; the maximum is 720p (shorter side at most ${VIDEO_RULES.maxShortSide} px).`);
+  }
   if (!info.faststart) {
     logger.error(`[video] ${shown} is not "faststart" (its index is at the end), so playback waits for the whole download. Re-encode with -movflags +faststart.`);
   }
