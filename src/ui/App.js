@@ -101,9 +101,11 @@ export class App extends Emitter {
         container: this.stepBody,
         stage: this.stage,
         sourcesById: this.content.sourcesById,
+        quizzesById: this.content.quizzesById,
         dev: this.dev,
         complete: () => this.#completeStep(mi, si),
         isComplete: () => this.progress.isStepComplete(mi, si),
+        advance: () => this.#move(1),
       });
     } catch (err) {
       console.error(`[app] Step "${label}" failed to render; it counts as complete.`, err);

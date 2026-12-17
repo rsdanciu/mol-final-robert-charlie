@@ -2,7 +2,7 @@ import { h } from '../../core/dom.js';
 import { formatBlocks, formatInline } from '../../core/format.js';
 
 /**
- * "text" and "quote" steps.
+ * "text", "analysis" and "quote" steps.
  *
  * Completion rule: the step completes once its content has been scrolled to
  * the end. If everything already fits on screen, it completes right away.

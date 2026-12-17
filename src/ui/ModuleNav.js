@@ -1,9 +1,9 @@
 import { h, icon } from '../core/dom.js';
-import { formatInline } from '../core/format.js';
 import { STEP_LABELS } from './steps/index.js';
 
 /**
- * Sidebar list of modules (locked / open / complete). The current module also
+ * Sidebar list of modules (locked / open / complete), labeled only "Module 1",
+ * "Module 2"...; full titles appear above the step card. The current module also
  * lists its steps; steps that cannot be reached yet are disabled.
  * Re-rendered on every navigation or progress change (the lists are short).
  */
@@ -37,8 +37,7 @@ export class ModuleNav {
               'aria-current': isCurrent ? 'true' : null,
               onClick: () => this.onSelect(mi, this.#resumeIndex(mi)),
             },
-            h('span', { class: 'module-item__index' }, String(mi + 1)),
-            h('span', { class: 'module-item__title', html: formatInline(mod.title) }),
+            h('span', { class: 'module-item__title' }, `Module ${mi + 1}`),
             stateIcon,
           ),
         );

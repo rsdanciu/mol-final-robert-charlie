@@ -1,0 +1,83 @@
+[
+  {
+    "id": "intro",
+    "order": 1,
+    "type": "text",
+    "body": "[PLACEHOLDER]"
+  },
+  {
+    "id": "segment-1-video",
+    "order": 2,
+    "type": "video",
+    "file": "[PLACEHOLDER]",
+    "poster": "[PLACEHOLDER]",
+    "captions": "[PLACEHOLDER]",
+    "mustWatch": true
+  },
+  {
+    "id": "segment-1-quote",
+    "order": 3,
+    "type": "quote",
+    "text": "[PLACEHOLDER]",
+    "sourceId": "placeholder-source-1",
+    "location": "[PLACEHOLDER]"
+  },
+  {
+    "id": "segment-1-analysis",
+    "order": 4,
+    "type": "analysis",
+    "body": "[PLACEHOLDER]"
+  },
+  {
+    "id": "segment-2-video",
+    "order": 5,
+    "type": "video",
+    "file": "[PLACEHOLDER]",
+    "poster": "[PLACEHOLDER]",
+    "captions": "[PLACEHOLDER]",
+    "mustWatch": true
+  },
+  {
+    "id": "segment-2-quote",
+    "order": 6,
+    "type": "quote",
+    "text": "[PLACEHOLDER]",
+    "sourceId": "placeholder-source-2",
+    "location": "[PLACEHOLDER]"
+  },
+  {
+    "id": "segment-2-analysis",
+    "order": 7,
+    "type": "analysis",
+    "body": "[PLACEHOLDER]"
+  },
+  {
+    "id": "segment-3-video",
+    "order": 8,
+    "type": "video",
+    "file": "[PLACEHOLDER]",
+    "poster": "[PLACEHOLDER]",
+    "captions": "[PLACEHOLDER]",
+    "mustWatch": true
+  },
+  {
+    "id": "segment-3-quote",
+    "order": 9,
+    "type": "quote",
+    "text": "[PLACEHOLDER]",
+    "sourceId": "placeholder-source-3",
+    "location": "[PLACEHOLDER]"
+  },
+  {
+    "id": "segment-3-analysis",
+    "order": 10,
+    "type": "analysis",
+    "body": "[PLACEHOLDER]"
+  },
+  {
+    "id": "quiz",
+    "order": 11,
+    "type": "quiz",
+    "quizId": "module-2"
+  }
+]

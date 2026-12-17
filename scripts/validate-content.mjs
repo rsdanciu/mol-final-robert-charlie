@@ -6,6 +6,7 @@
  * Checks
  *  - every JSON file parses; modules, steps and works-cited follow the schema
  *    (same rules the browser uses: src/content/validate.js)
+ *  - every module ends with a quiz, and every quiz file has the required shape
  *  - every quote's sourceId exists in works-cited.json
  *  - every referenced video / poster / captions file exists ([PLACEHOLDER] is skipped)
  *  - every MP4 in public/assets/videos is under 50 MB, H.264, at most 720p tall,
@@ -50,12 +51,18 @@ const modulesIndex = await readJson(`${PATHS.json}modules.json`);
 const worksCited = await readJson(`${PATHS.json}works-cited.json`);
 await readJson(`${PATHS.json}site.json`);
 
+const quizzesById = new Map();
 const modules = Array.isArray(modulesIndex) ? modulesIndex.map((m) => (m && typeof m === 'object' ? { ...m } : m)) : modulesIndex;
 if (Array.isArray(modules)) {
   for (const mod of modules) {
     if (!mod || typeof mod !== 'object') continue;
     const steps = typeof mod.file === 'string' ? await readJson(`${PATHS.modules}${mod.file}`) : undefined;
     mod.steps = steps === undefined ? [] : steps;
+    if (!Array.isArray(mod.steps)) continue;
+    mod.steps.sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0)); // same order as the site
+    for (const step of mod.steps) {
+      if (step?.type === 'quiz') quizzesById.set(step.quizId, await readJson(`${PATHS.quizzes}${step.quizId}.json`));
+    }
   }
   modules.sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0));
 
@@ -64,8 +71,11 @@ if (Array.isArray(modules)) {
   for (const name of await listFiles(path.join(PUBLIC, PATHS.modules))) {
     if (name.endsWith('.json') && !listed.has(name)) logger.warn(`[files] public/${PATHS.modules}${name} is not listed in modules.json.`);
   }
+  for (const name of await listFiles(path.join(PUBLIC, PATHS.quizzes))) {
+    if (name.endsWith('.json') && !quizzesById.has(name.slice(0, -5))) logger.warn(`[files] public/${PATHS.quizzes}${name} is not used by any quiz step.`);
+  }
 }
-validateContent({ modules: modules ?? [], worksCited: worksCited ?? [] }, logger);
+validateContent({ modules: modules ?? [], worksCited: worksCited ?? [], quizzesById }, logger);
 
 // ---- files referenced by video steps -------------------------------------------------
 

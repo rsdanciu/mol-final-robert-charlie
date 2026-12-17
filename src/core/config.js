@@ -17,9 +17,11 @@ export function isPlaceholder(value) {
 export const STEP_FIELDS = Object.freeze({
   text: ['body'],
   quote: ['text', 'sourceId', 'location'],
+  analysis: ['body'],
   video: ['file', 'poster', 'captions', 'mustWatch'],
   animation: ['animationId'],
   interaction: ['interactionId'],
+  quiz: ['quizId'],
 });
 
 export const STEP_TYPES = Object.freeze(Object.keys(STEP_FIELDS));
@@ -28,6 +30,7 @@ export const STEP_TYPES = Object.freeze(Object.keys(STEP_FIELDS));
 export const PATHS = Object.freeze({
   json: 'json/',
   modules: 'json/modules/',
+  quizzes: 'json/quizzes/',
   videos: 'assets/videos/',
   posters: 'assets/videos/posters/',
   captions: 'assets/videos/captions/',
@@ -50,6 +53,12 @@ export const VIDEO_RULES = Object.freeze({
   maxHeight: 720,
   /** Seconds a mustWatch video may be scrubbed past the furthest point already watched. */
   seekTolerance: 1.0,
+});
+
+/** Shape of every public/json/quizzes/<moduleId>.json. The pass mark itself is "passScore" in each file. */
+export const QUIZ_RULES = Object.freeze({
+  questions: 5,
+  choices: 4,
 });
 
 /** localStorage key for saved progress. Bump the version suffix if the saved shape changes. */

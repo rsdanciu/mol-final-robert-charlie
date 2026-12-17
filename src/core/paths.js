@@ -18,6 +18,8 @@ export function assetUrl(relativePath) {
 export const jsonUrl = (file) => assetUrl(PATHS.json + file);
 /** public/json/modules/<file> */
 export const moduleUrl = (file) => assetUrl(PATHS.modules + file);
+/** public/json/quizzes/<file> */
+export const quizUrl = (file) => assetUrl(PATHS.quizzes + file);
 /** public/assets/videos/<file> */
 export const videoUrl = (file) => assetUrl(PATHS.videos + file);
 /** public/assets/videos/posters/<file> */

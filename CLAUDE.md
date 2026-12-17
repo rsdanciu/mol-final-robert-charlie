@@ -11,7 +11,8 @@ These come from Robert's original prompt and override everything else, including
 1. **Start every response with "Of course, Robert".**
 2. **Academic integrity: no literary content from Claude, ever.**
    - Never write, suggest, modify or change anything about the literature analysis, the texts, the philosophers or the characters: no quotes, analysis, summaries, interpretations, connections between texts, thesis ideas, evidence choices, organizational structure, transitions or "feedback" on the authors' ideas.
-   - Never invent module names, topics or module order.
+   - Never invent module names, topics or module order. Titles and order come from Robert (section 4).
+   - Never write quiz questions, choices or answers, and never pick a `correctIndex` for a real question.
    - All of that is written by the authors (Robert and Charlie) and added manually.
    - The course policy (summarized): no person or AI may generate ideas OR language for submitted work. That includes re-typing or rewording AI text, asking AI for ideas, evidence, analysis, connections, structure or transitions, and accepting AI suggestions on the work. Spelling/typo fixes with the school-approved Grammarly are allowed. If a request would cross this line, say so and decline that part.
 3. **No filler content.** Every content field holds exactly `[PLACEHOLDER]` until the authors fill it in. Never write sample quotes, analysis or summaries, not even as examples. Interface labels ("Next", "Back", "Works Cited", "Step 2 of 4") are UI, not content.
@@ -25,7 +26,7 @@ These come from Robert's original prompt and override everything else, including
 
 ## 2. Overview
 
-An interactive "orientation" web app shaped like a job-orientation course: ordered **modules** made of **steps** (text, quote, video, animation, interaction), each step gated by a completion rule, with a live Three.js scene behind glassmorphism menus. Content lives entirely in JSON; code supplies the experience.
+An interactive "orientation" web app shaped like a job-orientation course: ordered **modules** made of **steps** (text, quote, analysis, video, animation, interaction, quiz), each step gated by a completion rule, with a live Three.js scene behind glassmorphism menus. Content lives entirely in JSON; code supplies the experience.
 
 ---
 
@@ -52,9 +53,10 @@ Scripts: `npm run dev` · `npm run build` · `npm run preview` · `npm run valid
 public/                        copied as-is to dist/ (served at BASE_URL)
   favicon.svg
   json/
-    site.json                  landing + completion text (all [PLACEHOLDER])
+    site.json                  site title + landing + completion text
     modules.json               ordered module list
     modules/<id>.json          ordered steps of one module
+    quizzes/<moduleId>.json    the 5-question quiz of one module
     works-cited.json           MLA entries
   assets/
     videos/                    *.mp4 (H.264, 720p, < 50 MB, faststart)
@@ -77,7 +79,7 @@ src/
                animations/devRigShowcase.js (TEST) · interactions/devInputTest.js (TEST)
   ui/          App.js (screens, navigation, gating, hash, insets) · ModuleNav.js · WorksCited.js
                VideoPlayer.js · DevTools.js (dev only, lazy-loaded)
-               steps/ index.js (dispatch, modes, hints) · reading.js · video.js · scene.js
+               steps/ index.js (dispatch, modes, hints) · reading.js · video.js · scene.js · quiz.js
   styles/      base.css (tokens, layers) · glass.css · layout.css · steps.css
 ```
 
@@ -87,11 +89,11 @@ src/
 
 All text lives in `public/json/` and is fetched through `BASE_URL` with `cache: 'no-cache'`. Every text field is `[PLACEHOLDER]` until the authors write it.
 
-**`site.json`**: `{ "title", "subtitle", "completionTitle", "completionBody" }` (landing screen, browser tab title, completion screen).
+**`site.json`**: `{ "title", "subtitle", "completionTitle", "completionBody" }` (landing screen, top bar, browser tab title, completion screen). The title is **"Welcome to Life Onboarding"**; `index.html` repeats it in `<title>` so the tab is right before the JSON loads, so change both together.
 
 **`modules.json`**: array, sorted by `order` at load:
 ```json
-{ "id": "placeholder-module-1", "title": "[PLACEHOLDER]", "order": 1, "file": "placeholder-module-1.json" }
+{ "id": "module-1", "title": "...", "order": 1, "file": "module-1.json" }
 ```
 `file` is relative to `public/json/modules/` and should be `<id>.json`.
 
@@ -101,19 +103,53 @@ All text lives in `public/json/` and is fetched through `BASE_URL` with `cache: 
 | --- | --- | --- |
 | `text` | `body` | scrolled to the end (immediately if it fits) |
 | `quote` | `text`, `sourceId` (→ works-cited id), `location` (page number, or timestamp for film/TV) | same as text |
+| `analysis` | `body` | same as text |
 | `video` | `file`, `poster`, `captions` (.vtt), `mustWatch` (true/false) | `mustWatch: true` → video ended; `false` → on open |
 | `animation` | `animationId` (registered in `src/scenes/index.js`) | the animation finishes |
 | `interaction` | `interactionId` (registered in `src/scenes/index.js`) | the interaction calls `complete()` |
+| `quiz` | `quizId` (always the module's own id) | score at or above `passScore` |
 
 Video fields are file names only (no paths): `file` in `assets/videos/`, `poster` in `assets/videos/posters/`, `captions` in `assets/videos/captions/`.
+
+**`quizzes/<moduleId>.json`**:
+```json
+{ "passScore": 4, "questions": [{ "id": "question-1", "question": "[PLACEHOLDER]", "choices": ["[PLACEHOLDER]", "[PLACEHOLDER]", "[PLACEHOLDER]", "[PLACEHOLDER]"], "correctIndex": 0 }] }
+```
+Exactly 5 questions, each with exactly 4 choices and a `correctIndex` from 0 to 3 (0 = first choice). **Every `correctIndex` is currently 0 as a stand-in;** the authors must set the real one with each question, and validation cannot tell a stand-in 0 from a real one.
 
 **`works-cited.json`**: array of `{ "id": "placeholder-source-1", "mla": "[PLACEHOLDER]" }`. If a quote's `sourceId` has no match, the browser logs `console.error` naming the quote (`[works-cited] Quote "<module>/<step>" ...`) and `npm run validate` fails.
 
 **Text formatting** (all JSON text is HTML-escaped first): `*italic*` (MLA titles), `**bold**`, `\*` literal asterisk, blank line = new paragraph, newline = line break.
 
-**Current data is test scaffolding only:** 3 placeholder modules exercise every step type; `placeholder-source-1..3` are placeholder citations; `dev-rig-showcase` and `dev-input-test` are test scenes. Replace them when real content arrives.
+### Course structure (from Robert)
 
-How to add a module: add it to `modules.json` → create `modules/<id>.json` → `npm run validate`.
+| Module | Title | Focus | Steps now |
+| --- | --- | --- | --- |
+| `module-1` | Caring for those around you: the life of a future doctor | interview with Charlie's brother | intro, 3 segments, quiz |
+| `module-2` | A dive into communism: essence vs existence | interview with Robert's grandmother | intro, 3 segments, quiz |
+| `module-3` | Swordfight | interactive sword fight (**do not build until its prompt**) | quiz only |
+
+- The "Focus" column is background from the prompt. It is not shown on the site; the intro text is the authors' to write.
+- **Intro:** a `text` step with information about the person.
+- **Segment = three consecutive steps: `video` (interview clip, `mustWatch: true`) → `quote` → `analysis`.** Modules 1 and 2 will have 3 to 4. Any number works: nothing in the code counts segments. Step ids are `segment-<n>-video`, `segment-<n>-quote`, `segment-<n>-analysis`.
+- **To add a segment:** insert the three steps before the quiz, renumber the `order` values after them, and run `npm run validate`.
+- **Quiz:** exactly one per module, always the last step.
+- `npm run validate` fails on an analysis that isn't preceded by a video and a quote, a segment clip without `mustWatch: true`, a missing, misplaced or malformed quiz. It warns about a video that doesn't start a segment (allowed, in case Module 3 needs one).
+
+**Still scaffolding:** every body, quote, location, video file, quiz question and choice, plus `subtitle`, `completionTitle` and `completionBody`, is `[PLACEHOLDER]`. `placeholder-source-1..3` are placeholder citations that the quotes of both modules share. Each module gets its final content in its own prompt.
+
+How to add a module: add it to `modules.json` → create `modules/<id>.json` and `quizzes/<id>.json` → `npm run validate`.
+
+---
+
+### Quiz behavior (`src/ui/steps/quiz.js`)
+
+- All 5 questions are on one page. Submit is enabled once every question has an answer; grading happens in the browser.
+- **Pass** (score ≥ `passScore`): the step completes, which completes the module and unlocks the next one. The answers lock. Coming back later shows "You passed this quiz."
+- **Fail:** the score is shown, every answer is cleared, and the quiz can be retaken without limit. It does not say which answers were wrong.
+- **Missing or invalid quiz file:** shows "Try again" (reload) and does **not** count as complete, unlike videos and scenes.
+- **Dev mode:** a "Skip quiz (dev)" button completes the quiz and moves on.
+- The answers are readable in the public JSON file. That is unavoidable on a static site and fine for this project.
 
 ---
 
@@ -164,7 +200,7 @@ How to add a module: add it to `modules.json` → create `modules/<id>.json` →
 - **Moves are data** (`moves.js`, `registerMoves({...})`): `{ duration, loop, fade, tracks: { joint: { rot: [[t, [xDeg, yDeg, zDeg], ease?]], pos: [[t, [x, y, z], ease?]] } } }`. Rotations are Euler XYZ degrees from rest; positions are offsets from rest in meters for the default build. Eases: `inOut` (default), `in`, `out`, `linear`, `step`. The axis cheat sheet is at the top of `moves.js`.
 - **Clips** (`clips.js`): each move becomes a `THREE.AnimationClip` per character (cached): rotation keys become quaternions; easing is baked at 30 fps with slerp (three.js quaternion tracks only interpolate linearly); position offsets are scaled by the character's leg length. Unknown joint names warn once.
 - **Playback** (`Character.play(name, { fade, timeScale, weight, startAt, returnTo })`) through the character's own `THREE.AnimationMixer`: loops cross-fade; one-shots return a Promise (resolved `{ finished: true }` at the end or `{ finished: false }` if interrupted) and cross-fade back to the current loop (`returnTo: 'base'`), into another loop (`returnTo: 'moveName'`), or hold the final pose (`returnTo: null`). `await` makes sequencing easy.
-- **Core move:** `idle` (subtle breathing/sway). **Test-only moves:** `moves.dev.js` (`dev-raise-arm-r`, `dev-raise-arm-l`, `dev-squat`); delete once real moves exist. Sword moves go in their own file (e.g. `moves.sword.js`).
+- **Core move:** `idle` (subtle breathing/sway). **Test-only moves:** `moves.dev.js` (`dev-raise-arm-r`, `dev-raise-arm-l`, `dev-squat`); delete once real moves exist. Since the real module structure arrived, no step uses the two test scenes (`dev-rig-showcase`, `dev-input-test`); they stay registered as working references for the sword fight. Sword moves go in their own file (e.g. `moves.sword.js`).
 - **Timeline** (`Timeline.js`): `.call(t, fn)`, `.tween(t, length, fn(k), ease)`, `.wait(t)`, `.onComplete(fn)`; drive it from `update(dt)`.
 
 ---
@@ -206,7 +242,7 @@ Contract (`registry.js`): a scene is `factory(ctx) → controller`.
 - **Layers:** `#stage` (canvas) → `#labels` (CSS2D) → `#app` (UI; empty areas pass pointer events through to the canvas).
 - **Glass** (`.glass`): translucent gradient + `backdrop-filter: blur(18px) saturate(150%)` + light edge + soft shadow. Used only on large panels (top bar, sidebar, step card, nav bar, dialogs), never on small repeated elements, because backdrop blur re-blurs the live canvas every frame. Blur drops to 10px on phones. Solid fallback when `backdrop-filter` is unsupported or `prefers-reduced-transparency` is set.
 - **Screens** (`#app[data-screen]`): `landing` (Begin / Continue / Review), `step`, `complete`. **Step modes** (`data-mode`): `reading` (centered card), `video` (wide card; the 16:9 frame fits the window), `scene` (compact card at the bottom so the 3D shows).
-- **Layout:** ≥ 1024px: top bar + permanent sidebar (module list with locked/open/complete states, step list for the current module). < 1024px: sidebar becomes a drawer (menu button, scrim, Esc closes, `inert` when closed). < 768px: icon-only buttons, smaller labels, tighter spacing.
+- **Layout:** ≥ 1024px: top bar + permanent sidebar (modules labeled only "Module 1", "Module 2", "Module 3", with locked/open/complete states, and the step list of the current module; the full module title appears above the step card). < 1024px: sidebar becomes a drawer (menu button, scrim, Esc closes, `inert` when closed). < 768px: icon-only buttons, smaller labels, tighter spacing, and the top-bar title wraps to two lines instead of being cut off.
 - **Accessibility:** real buttons, 44px touch targets, `:focus-visible` rings, focus moves to the new step's content, `aria-live` announcements, native `<dialog>` for Works Cited (focus kept inside, Esc closes), `prefers-reduced-motion` honored. System font stacks only (no font downloads).
 - **Works Cited:** entries sorted alphabetically (ignoring a leading quote mark or A/An/The), hanging indent, `*titles*` in italics.
 
@@ -214,7 +250,7 @@ Contract (`registry.js`): a scene is `factory(ctx) → controller`.
 
 ## 12. Progress and navigation (`src/state/progress.js`, `src/ui/App.js`)
 
-- Module 1 is always unlocked; module N unlocks when all steps of the earlier modules are complete. Inside a module, step K opens once steps 1..K-1 are complete. **Next is disabled until the current step is complete** (a hint explains why); on the last step it reads "Finish".
+- Module 1 is always unlocked; module N unlocks when all steps of the earlier modules are complete. The quiz is each module's last step, so passing it is what unlocks the next module. Inside a module, step K opens once steps 1..K-1 are complete. **Next is disabled until the current step is complete** (a hint explains why); on the last step it reads "Finish".
 - Progress is saved in `localStorage` (`mol-final:progress:v1`, version suffix bumps if the shape changes); keys that no longer exist in the content are ignored. "Continue" resumes at the first incomplete step.
 - The URL hash mirrors the open step (`#/<moduleId>/<stepId>`) via `history.replaceState`; deep links to locked steps are ignored.
 
@@ -222,7 +258,7 @@ Contract (`registry.js`): a scene is `factory(ctx) → controller`.
 
 ## 13. Developer mode (`?dev=1`)
 
-Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, triangles, or pause reasons), a jump-to-any-step menu, **Complete step** and **Reset progress**, and the count of content problems found at startup. Dev progress lives in memory only (real saved progress is never touched). Next-button gating still applies so completion rules can be tested. `DevTools.js` is lazy-loaded (regular visitors never download it); `window.__orientation` exposes `{ app, stage, progress, content, input, animations, interactions }` for console debugging.
+Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, triangles, or pause reasons), a jump-to-any-step menu, **Complete step** and **Reset progress** (which also reopens the current step), a **Skip quiz (dev)** button on every quiz, and the count of content problems found at startup. Dev progress lives in memory only (real saved progress is never touched). Next-button gating still applies so completion rules can be tested. `DevTools.js` is lazy-loaded (regular visitors never download it); `window.__orientation` exposes `{ app, stage, progress, content, input, animations, interactions }` for console debugging.
 
 ---
 
@@ -260,8 +296,17 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 28 | Actions: checkout@v7, setup-node@v7 (Node 22, npm cache), configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 | Latest majors (Dec 2026); deploy from `dist/` without a gh-pages branch |
 | 29 | No Git LFS for videos | Pages + LFS quotas are fragile; 50 MB files are fine in plain git |
 | 30 | README.md added | Human setup steps on the GitHub repo page |
+| 31 | Module ids `module-1..3`, independent of titles | Titles can change without breaking URLs, file names or saved progress; new ids also ignore progress saved against the old test steps |
+| 32 | Sidebar shows only "Module N"; the number circle was removed | Requested label; the circle repeated the same number |
+| 33 | Segments are plain consecutive steps checked by `npm run validate`, not a new nested structure | Any number of segments works with the existing navigation, gating and progress |
+| 34 | `analysis` shares the text renderer | Same `body` field and reading layout; a separate type lets the sidebar label it and validation check segment order |
+| 35 | Whole quiz on one page, submit only when all 5 are answered | Fewer clicks; nobody fails by skipping a question by accident |
+| 36 | A failed quiz resets right away and shows only the score | Requested reset; the retake uses the same questions, so showing which were wrong would give answers away |
+| 37 | An unavailable quiz blocks instead of counting as complete | The 4/5 requirement must not be skippable by a network error; CI keeps broken quiz files off the live site |
+| 38 | `passScore` is in each JSON file; 5 questions and 4 choices are constants (`QUIZ_RULES`) | The authors can see the pass mark next to the questions; the fixed shape is checked in one place |
+| 39 | Module 3 has only its quiz step for now | The sword fight was explicitly deferred; an unregistered interaction would log errors |
 
-Open decisions for the authors (no defaults should be assumed): real modules/titles/order; works-cited entries; site texts; videos; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
+Open decisions for the authors (no defaults should be assumed): intro, quote and analysis texts; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
 
 ---
 

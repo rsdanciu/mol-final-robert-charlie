@@ -1,0 +1,60 @@
+{
+  "passScore": 4,
+  "questions": [
+    {
+      "id": "question-1",
+      "question": "[PLACEHOLDER]",
+      "choices": [
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "question-2",
+      "question": "[PLACEHOLDER]",
+      "choices": [
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "question-3",
+      "question": "[PLACEHOLDER]",
+      "choices": [
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "question-4",
+      "question": "[PLACEHOLDER]",
+      "choices": [
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "question-5",
+      "question": "[PLACEHOLDER]",
+      "choices": [
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]",
+        "[PLACEHOLDER]"
+      ],
+      "correctIndex": 0
+    }
+  ]
+}

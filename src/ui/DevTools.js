@@ -12,7 +12,8 @@ import { STEP_LABELS } from './steps/index.js';
  *  - How many content problems were found at startup (details in the console).
  *
  * Next-button gating still applies in dev mode, so completion rules can be
- * tested; use the jumper or "Complete step" to skip ahead.
+ * tested; use the jumper or "Complete step" to skip ahead. Quiz steps also show
+ * their own "Skip quiz" button (steps/quiz.js).
  */
 export class DevTools {
   constructor({ app, stage, progress, content, report }) {
@@ -64,7 +65,7 @@ export class DevTools {
           'div',
           { class: 'dev-panel__row' },
           h('button', { class: 'glass-btn btn-sm', type: 'button', onClick: () => app.current && progress.completeStep(app.current.mi, app.current.si) }, 'Complete step'),
-          h('button', { class: 'glass-btn btn-sm', type: 'button', onClick: () => progress.reset() }, 'Reset progress'),
+          h('button', { class: 'glass-btn btn-sm', type: 'button', onClick: () => this.#reset(app, progress) }, 'Reset progress'),
         ),
         h(
           'p',
@@ -81,6 +82,13 @@ export class DevTools {
     if (app.current) this.select.value = `${app.current.mi}:${app.current.si}`;
     this.#tick();
     setInterval(() => this.#tick(), 500);
+  }
+
+  /** Clears progress, then reopens the current step so it starts fresh too (e.g. a passed quiz). */
+  #reset(app, progress) {
+    const at = app.current;
+    progress.reset();
+    if (at) app.goTo(at.mi, at.si);
   }
 
   #toggle() {

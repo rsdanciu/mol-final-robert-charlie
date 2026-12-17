@@ -141,22 +141,6 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-.module-item__index {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 13px;
-}
-
-.module-item.is-complete .module-item__index {
-  background: var(--accent-grad);
-  color: #0b1020;
-}
-
 .module-item__title {
   flex: 1;
   min-width: 0;
@@ -267,6 +251,7 @@
 }
 
 .landing__title {
+  padding-bottom: 0.12em; /* background-clip would cut off letters like "g" */
   background: linear-gradient(135deg, #ffffff 10%, #b9ccff 55%, #d9b8ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -471,6 +456,12 @@
     padding: 6px 8px;
   }
 
+  .topbar__title {
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: normal; /* wrap to a second line instead of cutting the site title off */
+  }
+
   .topbar .btn-text,
   .step-nav .btn-text {
     display: none; /* icon-only buttons on phones */
@@ -482,6 +473,20 @@
 
   .step-body {
     padding: 20px;
+  }
+
+  /* Long modules (11+ steps) keep their dots on one line */
+  .step-dots {
+    gap: 4px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .dot.is-current {
+    width: 14px;
   }
 
   .app[data-mode='scene'] .step-card {

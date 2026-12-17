@@ -1,4 +1,4 @@
-import { STEP_FIELDS, STEP_TYPES } from '../core/config.js';
+import { QUIZ_RULES, STEP_FIELDS, STEP_TYPES } from '../core/config.js';
 
 /**
  * Schema checks for the JSON content. Used in two places:
@@ -6,11 +6,11 @@ import { STEP_FIELDS, STEP_TYPES } from '../core/config.js';
  *   - scripts/validate-content.mjs in Node/CI (problems fail the build).
  * Keep this file free of browser-only and Vite-only APIs.
  *
- * @param {{ modules: any[], worksCited: any[] }} content  modules with `.steps` attached
+ * @param {{ modules: any[], worksCited: any[], quizzesById: Map<string, any> }} content  modules with `.steps` attached
  * @param {Console} logger
  * @returns {{ errors: string[], warnings: string[] }}
  */
-export function validateContent({ modules, worksCited }, logger = console) {
+export function validateContent({ modules, worksCited, quizzesById }, logger = console) {
   const errors = [];
   const warnings = [];
   const error = (msg, tag = 'content') => {
@@ -64,6 +64,8 @@ export function validateContent({ modules, worksCited }, logger = console) {
       warn(`${where}: file "${mod.file}" does not follow the modules/<id>.json convention.`);
     }
     validateSteps(mod, error, warn);
+    validateSegments(mod, error, warn);
+    validateModuleQuiz(mod, quizzesById, error);
   }
 
   // ---- every quote must cite a works-cited entry -------------------------
@@ -126,6 +128,75 @@ function validateSteps(mod, error, warn) {
       }
     }
   }
+}
+
+/**
+ * Segments: an interview clip, then a quote, then the analysis, as three
+ * consecutive steps. A module may have any number of them; they are found by
+ * their step types, so adding one only means adding three steps.
+ */
+function validateSegments(mod, error, warn) {
+  if (!Array.isArray(mod.steps)) return;
+  const typeAt = (i) => mod.steps[i]?.type;
+  mod.steps.forEach((step, i) => {
+    const where = `Step "${mod.id}/${step?.id}"`;
+    if (step?.type === 'analysis' && !(typeAt(i - 1) === 'quote' && typeAt(i - 2) === 'video')) {
+      error(`${where}: an analysis must come right after a video and a quote (segment order: video, quote, analysis).`);
+    }
+    if (step?.type !== 'video') return;
+    if (typeAt(i + 1) !== 'quote' || typeAt(i + 2) !== 'analysis') {
+      warn(`${where}: this video is not followed by a quote and an analysis, so it does not form a segment.`);
+    } else if (step.mustWatch !== true) {
+      error(`${where}: segment clips must have "mustWatch": true.`);
+    }
+  });
+}
+
+/** Every module ends with exactly one quiz, stored in quizzes/<moduleId>.json. */
+function validateModuleQuiz(mod, quizzesById, error) {
+  if (!Array.isArray(mod.steps)) return;
+  const quizSteps = mod.steps.filter((s) => s?.type === 'quiz');
+  if (quizSteps.length !== 1 || mod.steps.at(-1)?.type !== 'quiz') {
+    error(`Module "${mod.id}" must have exactly one quiz, as its last step.`);
+  }
+  for (const step of quizSteps) {
+    const where = `Step "${mod.id}/${step.id}"`;
+    if (step.quizId !== mod.id) error(`${where}: "quizId" must be the module id "${mod.id}" (found "${step.quizId}").`);
+    for (const problem of quizProblems(quizzesById?.get(step.quizId))) {
+      error(`${where}: quizzes/${step.quizId}.json ${problem}`);
+    }
+  }
+}
+
+/** Everything wrong with one quiz file; empty when the quiz can be used. */
+export function quizProblems(quiz) {
+  if (!quiz || typeof quiz !== 'object' || !Array.isArray(quiz.questions)) {
+    return ['is missing or is not an object with "passScore" and a "questions" array.'];
+  }
+  const problems = [];
+  const { questions, passScore } = quiz;
+  if (questions.length !== QUIZ_RULES.questions) {
+    problems.push(`must have exactly ${QUIZ_RULES.questions} questions (found ${questions.length}).`);
+  }
+  if (!Number.isInteger(passScore) || passScore < 1 || passScore > QUIZ_RULES.questions) {
+    problems.push(`needs a whole-number "passScore" from 1 to ${QUIZ_RULES.questions}.`);
+  }
+  const isText = (value) => typeof value === 'string' && value.trim() !== '';
+  const ids = new Set();
+  questions.forEach((q, i) => {
+    const name = `question #${i + 1}`;
+    if (!isText(q?.id)) problems.push(`${name} needs an "id".`);
+    else if (ids.has(q.id)) problems.push(`${name} repeats the id "${q.id}".`);
+    ids.add(q?.id);
+    if (!isText(q?.question)) problems.push(`${name} needs a "question" string.`);
+    if (!Array.isArray(q?.choices) || q.choices.length !== QUIZ_RULES.choices || !q.choices.every(isText)) {
+      problems.push(`${name} needs exactly ${QUIZ_RULES.choices} "choices" strings.`);
+    }
+    if (!Number.isInteger(q?.correctIndex) || q.correctIndex < 0 || q.correctIndex >= QUIZ_RULES.choices) {
+      problems.push(`${name} needs a "correctIndex" from 0 to ${QUIZ_RULES.choices - 1}.`);
+    }
+  });
+  return problems;
 }
 
 /** Registered animation / interaction ids (browser only: the registries import Three.js). */

@@ -1,12 +1,12 @@
 import { PLACEHOLDER } from '../core/config.js';
-import { jsonUrl, moduleUrl } from '../core/paths.js';
+import { jsonUrl, moduleUrl, quizUrl } from '../core/paths.js';
 
 /**
  * Loads all JSON content from public/json (through BASE_URL).
  *
- * The files are small, so every module file is fetched up front, in parallel.
- * That lets startup validation check every quote's sourceId against
- * works-cited.json before the user reaches it.
+ * The files are small, so every module and quiz file is fetched up front, in
+ * parallel. That lets startup validation check every quote's sourceId against
+ * works-cited.json, and every quiz, before the user reaches them.
  *
  * `cache: 'no-cache'` makes the browser revalidate with the server (cheap 304
  * responses), so a new deploy's content is never mixed with stale JSON.
@@ -33,6 +33,7 @@ export async function loadContent() {
     .map((m) => ({ ...m }))
     .sort(byOrder);
 
+  const quizzesById = new Map();
   await Promise.all(
     modules.map(async (mod) => {
       try {
@@ -47,6 +48,17 @@ export async function loadContent() {
         console.error(`[content] Module "${mod.id}": ${err.message}`);
         mod.steps = [];
       }
+      await Promise.all(
+        mod.steps
+          .filter((s) => s.type === 'quiz')
+          .map(async ({ quizId }) => {
+            try {
+              quizzesById.set(quizId, await fetchJson(quizUrl(`${quizId}.json`)));
+            } catch (err) {
+              console.error(`[content] Quiz "${quizId}": ${err.message}`);
+            }
+          }),
+      );
     }),
   );
 
@@ -60,6 +72,7 @@ export async function loadContent() {
       ...(site && typeof site === 'object' ? site : {}),
     },
     modules,
+    quizzesById,
     worksCited: sources,
     sourcesById: new Map(sources.map((s) => [s.id, s])),
   };

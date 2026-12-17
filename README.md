@@ -25,7 +25,7 @@ Add `?dev=1` to the URL for developer mode (all modules unlocked, step jumper, F
 
 ## Where things go
 
-- **Content (all text):** `public/json/`: `site.json`, `modules.json`, `modules/<id>.json`, `works-cited.json`
+- **Content (all text):** `public/json/`: `site.json`, `modules.json`, `modules/<id>.json`, `quizzes/<id>.json`, `works-cited.json`
 - **Videos:** `public/assets/videos/` (H.264 MP4, 720p, under 50 MB, encoded with `-movflags +faststart`)
   - posters: `public/assets/videos/posters/`
   - captions (`.vtt`): `public/assets/videos/captions/`

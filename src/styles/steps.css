@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Step content: text, quote, video, scene panels, action buttons, dev tools
+   Step content: text, quote, video, quiz, scene panels, action buttons, dev tools
    ========================================================================== */
 
 /* ---- Text ---- */
@@ -132,6 +132,121 @@
 
 .video-status.is-error {
   color: var(--danger);
+}
+
+/* ---- Quiz ---- */
+
+.quiz {
+  display: grid;
+  gap: 18px;
+  max-width: 68ch;
+  margin: 0 auto;
+}
+
+.quiz__header,
+.quiz__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quiz > .glass-btn {
+  justify-self: start;
+}
+
+.quiz__title {
+  font-size: 24px;
+}
+
+.quiz__rule,
+.quiz__answered {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+.quiz__result {
+  padding: 14px 18px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  background: rgba(255, 138, 155, 0.12);
+  font-weight: 600;
+}
+
+.quiz__result.is-passed {
+  border-color: var(--success);
+  background: rgba(95, 224, 177, 0.12);
+}
+
+.quiz__result:focus {
+  outline: none; /* focused programmatically so screen readers land on the result */
+}
+
+.quiz__form {
+  display: grid;
+  gap: 28px;
+}
+
+.quiz__question {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quiz__prompt {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.quiz__number,
+.quiz__letter {
+  color: var(--text-dim);
+}
+
+.quiz__choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px; /* touch-friendly */
+  padding: 10px 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.quiz__choice input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.quiz__choice:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(138, 180, 255, 0.2);
+}
+
+.quiz__question:not(:disabled) .quiz__choice:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.quiz__question:disabled .quiz__choice {
+  cursor: default;
 }
 
 /* ---- Animation / interaction panel ---- */
