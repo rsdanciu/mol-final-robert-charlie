@@ -283,7 +283,11 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 14px;
-  padding: 0 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 20, 48, 0.55); /* readable over the bright neighborhood */
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: var(--text-dim);
   font-size: 13px;
   font-weight: 600;
@@ -489,18 +493,18 @@
     padding: 20px;
   }
 
-  /* Long modules (11+ steps) keep their dots on one line */
+  /* Long modules (18+ steps) keep their dots on one line */
   .step-dots {
-    gap: 4px;
+    gap: 3px;
   }
 
   .dot {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
   }
 
   .dot.is-current {
-    width: 14px;
+    width: 12px;
   }
 
   .app[data-mode='scene'] .step-card,

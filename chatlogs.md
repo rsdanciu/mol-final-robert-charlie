@@ -386,3 +386,101 @@ So nothing could be mistyped, I built the JSON directly from your prompt text by
 4. **Still missing:** poster images and captions for the clips (ffmpeg isn't installed here, so I couldn't make posters), and the quiz.
 
 I tested Module 1 in Chrome: a clip played to the end and unlocked Next, and I checked Janet's narration of every quote and analysis, the full-text view and Works Cited. There were no console errors. `CLAUDE.md` now records the rule to place your text exactly as given, plus design decisions 51 to 59. Nothing is committed; the five videos add 24 MB to the repository.
+
+---
+
+## Entry 6
+
+**Prompt received:** 2026-12-17 12:59:31 CST (UTC-06:00)
+
+### Prompt (verbatim)
+
+````text
+The purpose of this prompt is to add to the Works Cited page.
+
+Please add this completed Works Cited page to the designated section of the website.
+
+Works Cited
+Arhip, Rodica. Interview. Conducted by Robert Stephan Danciu, 14 Dec. 2026.
+Dann, Christopher. Personal interview with the author. 15 Dec. 2026.
+
+Nietzsche, Friedrich. Gay Science. Compiled by Kate Lorber-Crittenden, 1901.
+
+De Beauvoir, Simone. "The Second Sex." 1952. Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden.
+Everything Everywhere All at Once. Directed by Daniel Kwan and Daniel Scheinhart, 2022. Swank, www.swank.com. Accessed 1 Dec. 2026.
+Fanon, Frantz. "Black Skin, White Masks." 2008. Readings on Identity + Philosophy, compiled by Kate Lorber Crittenden.
+Get out. Directed by Jordan Peele, 2017. Swank, Movie and TV Show Licensing from Swank Motion Pictures, https://www.swank.com. Accessed 10 Dec. 2026.
+The Good Place. Directed by Michael Schur, 2016. Amazon Prime Video, www.google.com/goto?url=CAESVgHEIkXX-8Z2Ib4S_gsA_Rfk_a_9hRFGTT9YrW_KvFM5aldeT1Rhuy39OkIWI1Gy8Lhhz81RDQpfpkheY4FbDxdj0Mr_rFzpQfdtkqW2xKbiPvnTn0eP&gsessionid=YPrePY9WbGQcBNom8-tgekElJ8XA_S-sJcSAjfcHmSTBNG-FdDmLKg. Accessed 17 Dec. 2026.
+Hooks, Bell. "Feminism Is for Everybody." 2000. Readings on Identity + Philosophy, by Kate Lorber-Crittenden.
+West, Cornel. "Race Matters." 2001. Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden.
+````
+
+**Response given:** 2026-12-17 13:00:58 CST (UTC-06:00)
+
+### Response (verbatim)
+
+Of course, Robert. Your Works Cited page is on the site, available from the Works Cited button in the top bar. All 10 entries are exactly as you wrote them and in your order. I built them from your prompt by script and compared each one to it.
+
+**What changed**
+- **Your order:** the dialog no longer sorts entries alphabetically, since this is your finished page.
+- **Linked to quotes:** each quote's caption now shows its full entry. For example, the de Beauvoir quotes show your *Second Sex* entry, and West's shows *Race Matters*.
+- **Placeholders hidden:** entries without text yet are hidden from visitors. Dev mode (`?dev=1`) still lists them at the bottom, marked.
+- **New entries:** Arhip, *Everything Everywhere All at Once*, Fanon, *Get Out*, *The Good Place* and Hooks were added under their own ids, ready for Module 2 and later.
+
+**One thing to add:** Module 1 quotes Sartre (the introduction and the clip 08 quote), but the list has no Sartre entry. His quote caption still shows `[PLACEHOLDER]`. Send me the entry and I'll add it.
+
+**Option:** titles in an entry can be italicized by wrapping them in asterisks, like `*Gay Science*`. I didn't add any, because the text you pasted had none.
+
+I checked the dialog in Chrome in both normal and dev mode, plus a quote caption. There were no console errors. `CLAUDE.md` has the new Works Cited rules and design decisions 60 to 62, and this exchange is in `chatlogs.md`. Nothing is committed yet.
+
+---
+
+## Entry 7
+
+**Prompt received:** 2026-12-17 13:05:20 CST (UTC-06:00)
+
+### Prompt (verbatim)
+
+````text
+The purpose of this prompt is to slightly adjust the theme to make it look like The Good Place. It is mostly for aesthetic purposes. Add trees and other colorful elements associated with the Good Place television series. There should be a non-static background that changes throughout the modules. Include a frozen yogurt shop, as that is a prominent thing in the series (do not over emphasis this, the shop should be treated more as an easter egg). Ensure all current functionality and features are maintained.
+````
+
+**Response given:** 2026-12-17 13:12:08 CST (UTC-06:00)
+
+### Response (verbatim)
+
+Of course, Robert. The dark space background is now a bright, whimsical neighborhood in the style of The Good Place, and it changes as you move through the course. Everything else works as before. I made no content changes.
+
+**The neighborhood**
+- About 60 candy-colored trees in pink, coral, lime, teal, lavender and yellow, in lollipop, stacked topiary, cypress and puff shapes, all gently swaying.
+- Pastel houses with colorful roofs, lamp posts around the plaza, and a pastel tiled plaza with a rosette as the stage.
+- A gradient sky with a sun and drifting clouds, butterflies by day, and fireflies at dusk.
+- Everything is my own simple geometry; nothing is copied from the show.
+
+**Changes through the modules:** each part of the course has its own time of day, and the sky, light, lawn, clouds and glowing windows cross-fade over about 3 seconds.
+
+| Screen | Time of day |
+| --- | --- |
+| Landing | Dawn |
+| Module 1 | Morning |
+| Module 2 | Golden afternoon |
+| Module 3 | Dusk (lamps and windows light up, fireflies) |
+| Completion | Sunset |
+
+**Frozen-yogurt shop (easter egg):** a small mint-and-pink shop at the back right. It has a striped awning, a "FROZEN YOGURT" sign, an umbrella table, and a giant swirl cone slowly turning on its roof. It's half hidden behind one tree and never in the center.
+
+**Changes to keep things readable**
+- The glass panels are now a smoky navy tint instead of frosted white, so white text stays clear over the bright scene.
+- The module title line has a dark backing.
+- Janet's text bubble is a little more solid.
+- I switched the 3D color settings to keep the pastels true.
+- I made the light bouncing off the lawn warmer, because it was tinting the figures' grey skin green.
+
+**Checked in Chrome:**
+- Every time of day, the shop, and Janet narrating over the new scene.
+- The quiz, the completion screen, and the phone layout.
+- 72 FPS with about 80 draw calls during narration, and no console errors.
+
+All the scenery is drawn with instancing (one draw call per shape), so it stays fast.
+
+`CLAUDE.md` documents the neighborhood, the themes and design decisions 63 to 69, and this exchange is in `chatlogs.md`. Nothing is committed yet. Your Works Cited changes from the last prompt are also still uncommitted.

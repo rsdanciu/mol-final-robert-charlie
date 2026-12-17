@@ -29,7 +29,7 @@ export const THEMES = Object.freeze({
 const TEXT = '#f4f6ff';
 const DIM = '#b9c0dc';
 const FILL = '#0d1228';
-const FILL_ALPHA = 0.8;
+const FILL_ALPHA = 0.88; // opaque enough over the bright neighborhood
 
 /** Reveal pacing, in seconds. */
 export const REVEAL = Object.freeze({ stagger: 0.05, duration: 0.6, reducedStagger: 0, reducedDuration: 0.25 });

@@ -1,5 +1,45 @@
 [
   {
+    "id": "arhip-interview",
+    "mla": "Arhip, Rodica. Interview. Conducted by Robert Stephan Danciu, 14 Dec. 2026."
+  },
+  {
+    "id": "dann-interview",
+    "mla": "Dann, Christopher. Personal interview with the author. 15 Dec. 2026."
+  },
+  {
+    "id": "nietzsche",
+    "mla": "Nietzsche, Friedrich. Gay Science. Compiled by Kate Lorber-Crittenden, 1901."
+  },
+  {
+    "id": "de-beauvoir",
+    "mla": "De Beauvoir, Simone. \"The Second Sex.\" 1952. Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden."
+  },
+  {
+    "id": "everything-everywhere-all-at-once",
+    "mla": "Everything Everywhere All at Once. Directed by Daniel Kwan and Daniel Scheinhart, 2022. Swank, www.swank.com. Accessed 1 Dec. 2026."
+  },
+  {
+    "id": "fanon",
+    "mla": "Fanon, Frantz. \"Black Skin, White Masks.\" 2008. Readings on Identity + Philosophy, compiled by Kate Lorber Crittenden."
+  },
+  {
+    "id": "get-out",
+    "mla": "Get out. Directed by Jordan Peele, 2017. Swank, Movie and TV Show Licensing from Swank Motion Pictures, https://www.swank.com. Accessed 10 Dec. 2026."
+  },
+  {
+    "id": "the-good-place",
+    "mla": "The Good Place. Directed by Michael Schur, 2016. Amazon Prime Video, www.google.com/goto?url=CAESVgHEIkXX-8Z2Ib4S_gsA_Rfk_a_9hRFGTT9YrW_KvFM5aldeT1Rhuy39OkIWI1Gy8Lhhz81RDQpfpkheY4FbDxdj0Mr_rFzpQfdtkqW2xKbiPvnTn0eP&gsessionid=YPrePY9WbGQcBNom8-tgekElJ8XA_S-sJcSAjfcHmSTBNG-FdDmLKg. Accessed 17 Dec. 2026."
+  },
+  {
+    "id": "hooks",
+    "mla": "Hooks, Bell. \"Feminism Is for Everybody.\" 2000. Readings on Identity + Philosophy, by Kate Lorber-Crittenden."
+  },
+  {
+    "id": "west",
+    "mla": "West, Cornel. \"Race Matters.\" 2001. Readings on Identity + Philosophy, compiled by Kate Lorber-Crittenden."
+  },
+  {
     "id": "placeholder-source-1",
     "mla": "[PLACEHOLDER]"
   },
@@ -13,22 +53,6 @@
   },
   {
     "id": "sartre",
-    "mla": "[PLACEHOLDER]"
-  },
-  {
-    "id": "de-beauvoir",
-    "mla": "[PLACEHOLDER]"
-  },
-  {
-    "id": "west",
-    "mla": "[PLACEHOLDER]"
-  },
-  {
-    "id": "nietzsche",
-    "mla": "[PLACEHOLDER]"
-  },
-  {
-    "id": "dann-interview",
     "mla": "[PLACEHOLDER]"
   }
 ]

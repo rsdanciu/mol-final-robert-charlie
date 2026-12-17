@@ -19,7 +19,8 @@ const WIDE_LAYOUT = '(min-width: 1024px)';
  *    deep links; locked targets are ignored. history.replaceState is used, so the
  *    browser Back button leaves the site instead of stepping through the flow.
  *
- * Events: 'navigate' ({ mi, si } | null) whenever the open step changes.
+ * Events: 'navigate' ({ mi, si } | null) whenever the open step changes;
+ * 'screen' ({ screen, module }) whenever the screen is set (drives the background's time of day).
  */
 export class App extends Emitter {
   current = null;
@@ -185,7 +186,7 @@ export class App extends Emitter {
 
     this.live = h('div', { class: 'visually-hidden', 'aria-live': 'polite' });
     this.root.append(this.topbar, this.sidebar, scrim, h('main', { class: 'main' }, landing, stepScreen, this.completion), this.live);
-    this.worksCited = new WorksCited({ worksCited: this.content.worksCited, mount: this.root });
+    this.worksCited = new WorksCited({ worksCited: this.content.worksCited, mount: this.root, dev: this.dev });
   }
 
   // ---- state → DOM ---------------------------------------------------------------
@@ -224,6 +225,7 @@ export class App extends Emitter {
     if (mode) this.root.dataset.mode = mode;
     else delete this.root.dataset.mode;
     this.#queueInsets();
+    this.emit('screen', { screen, module: this.current?.mi ?? null });
   }
 
   #completeStep(mi, si) {

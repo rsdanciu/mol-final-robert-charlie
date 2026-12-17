@@ -70,7 +70,8 @@ src/
                devMode.js (?dev=1) · emitter.js · format.js (safe text) · dom.js (h(), icons)
   content/     loader.js (fetch all JSON) · validate.js (schema rules shared with CI)
   state/       progress.js (completion, unlock rules, localStorage)
-  three/       Stage.js (renderer, loop, pausing, camera, insets) · environment.js · textures.js
+  three/       Stage.js (renderer, loop, pausing, camera, insets) · environment.js (sky, ground, lights, themes)
+               neighborhood.js (trees, houses, lamps, clouds, butterflies, frozen-yogurt shop) · themes.js · textures.js
   characters/  rig.js (shared figure + optional detail styles) · characters.js (8 definitions) · Character.js (mixer, play())
                label.js (floating name label) · props.js (sword)
   animation/   moves.js (move library) · clips.js (move → AnimationClip) · Timeline.js
@@ -121,7 +122,7 @@ Video fields are file names only (no paths): `file` in `assets/videos/`, `poster
 ```
 Exactly 5 questions, each with exactly 4 choices and a `correctIndex` from 0 to 3 (0 = first choice). **Every `correctIndex` is currently 0 as a stand-in;** the authors must set the real one with each question, and validation cannot tell a stand-in 0 from a real one.
 
-**`works-cited.json`**: array of `{ "id": "sartre", "mla": "[PLACEHOLDER]" }`. Ids: `sartre`, `de-beauvoir`, `west`, `nietzsche`, `dann-interview` (Module 1, MLA entries still to be written by the authors; one id per author, split an id if an author is cited from two works) and `placeholder-source-1..3` (Module 2 scaffolding). If a quote's `sourceId` has no match, the browser logs `console.error` naming the quote (`[works-cited] Quote "<module>/<step>" ...`) and `npm run validate` fails.
+**`works-cited.json`**: array of `{ "id", "mla" }`, **in the authors' order**. Since prompt 6 it holds the authors' completed Works Cited page, entry for entry exactly as written: `arhip-interview`, `dann-interview`, `nietzsche`, `de-beauvoir`, `everything-everywhere-all-at-once`, `fanon`, `get-out`, `the-good-place`, `hooks`, `west`. After them come ids that quotes still link to but that have no entry yet, still `[PLACEHOLDER]`: `sartre` (Module 1's intro and segment 4 quote) and `placeholder-source-1..3` (Module 2 scaffolding). If a quote's `sourceId` has no match, the browser logs `console.error` naming the quote (`[works-cited] Quote "<module>/<step>" ...`) and `npm run validate` fails.
 
 **Text formatting** (all JSON text is HTML-escaped first): `*italic*` (MLA titles), `**bold**`, `\*` literal asterisk, blank line = new paragraph, newline = line break.
 
@@ -181,12 +182,15 @@ How to add a module: add it to `modules.json` → create `modules/<id>.json` and
 - **Pause reasons:** `'hidden'` (tab hidden, `visibilitychange`), `'video'`, `'context'` (WebGL context lost → resumes when restored). The loop runs only when no reason is active, so systems never undo each other.
 - **Pixel ratio:** `min(devicePixelRatio, 2)`, re-applied on every resize (monitor changes).
 - **Frame limiter (target 60):** a display frame is skipped only if less than 66% of the 16.7 ms target has passed. Result: 60–90 Hz displays render every frame (no judder), 120 Hz → 60 fps, 144 Hz → 72 fps (even pacing beats an exact 60 with uneven frames). `dt` is clamped to 0.1 s and reset after pauses.
-- **Measured (desktop, 144 Hz):** 72 fps, 0.4–0.9 ms CPU per frame, 148 draw calls with all 7 characters; narration (Janet + text + sparkles) 72 fps, about 0.4 ms CPU, 48 draw calls. `renderer.info` is reset once per frame (scene + overlay passes), so the dev counter shows the whole frame.
+- **Measured (desktop, 144 Hz):** 72 fps, 0.4–0.9 ms CPU per frame, 148 draw calls with all 7 characters; narration (Janet + text + sparkles) 72 fps, about 0.4 ms CPU, 48 draw calls before the neighborhood and about 80 with it (landing screen: about 41). `renderer.info` is reset once per frame (scene + overlay passes), so the dev counter shows the whole frame.
 - **Overlay:** `stage.overlay` + `stage.overlayCamera` (orthographic, CSS pixels, y up) draw after the scene. `stage.viewRect`, `stage.layoutCamera()` (the camera as it will be once easing ends), `screenToFloor(x, y)` and `projectToScreen(point)` place 3D figures relative to screen layout. The stage emits `'view'` when the window or the uncovered area changes.
 - **Camera:** scenes call `stage.setCameraPose({ position, target, fov }, seconds)`; leaving a scene step eases back to `DEFAULT_CAMERA`. Gentle idle drift (off with `prefers-reduced-motion`).
 - **View insets:** `App` reports which window areas are covered by UI (top bar, desktop sidebar, bottom card in scene and narration modes); the stage shifts the projection (`setViewOffset`) so 3D content is framed in the visible area, and widens the FOV when the visible area is narrower than 16:10 (phones in portrait still see every character).
 - **No WebGL:** `NullStage` stand-in; text/video steps still work, scene steps show a notice and count as complete.
-- **Environment (`environment.js`):** dark navy background + fog, hemisphere/key/rim lights, glowing floor disc and ring, 5 additive glow orbs, 220 drifting particles. The orbs exist so the frosted-glass panels have color to blur. Blob shadows instead of real-time shadow maps (cheaper, stylized).
+- **Environment: The Good Place-style neighborhood (prompt 7; `environment.js`, `neighborhood.js`, `themes.js`).** A gradient sky dome with a sun, drifting clouds, a lawn, a pastel tiled plaza as the stage (ring at 4.6 m), about 60 candy-colored swaying trees (lollipop, topiary, cypress, puff), 13 pastel houses whose windows glow at dusk, 6 lamp posts around the plaza's sides and back, butterflies by day, pollen/fireflies, and a **frozen-yogurt shop easter egg** at the back right (`FROYO_POSITION`), half hidden by one tree, with a slowly turning swirl cone on its roof; no other tree may stand in the line of sight to it. All original simple geometry; nothing copied from the series. Trees and lamps never stand on or in front of the stage.
+  - **Time of day follows the course** (`themes.js`): landing = dawn, module 1 = morning, module 2 = afternoon, module 3 = dusk (cycles for more modules), completion = sunset. `App` emits `'screen'` ({ screen, module }); `main.js` calls `environment.setTheme(themeFor(state))`, which cross-fades sky, fog, lights, lawn, clouds, particles, butterflies and window/lamp glow over 3 s (0.3 s with reduced motion).
+  - **Tone mapping:** `NeutralToneMapping` (keeps pastel colors true); the sky shader includes the tone-mapping and color-space chunks and the fog uses its horizon color, so the horizon blends.
+  - **Performance:** every repeated shape is one `InstancedMesh` (about 35 draw calls for the whole world); sway updates ~200 instance matrices per frame; blob shadows, no shadow maps. Reduced motion: no sway, drift or flutter.
 
 ---
 
@@ -263,11 +267,11 @@ Global: every `quote`, `analysis` and `janet` step in every module is narrated; 
 ## 11. UI, glassmorphism, responsive
 
 - **Layers:** `#stage` (canvas) → `#labels` (CSS2D) → `#app` (UI; empty areas pass pointer events through to the canvas).
-- **Glass** (`.glass`): translucent gradient + `backdrop-filter: blur(18px) saturate(150%)` + light edge + soft shadow. Used only on large panels (top bar, sidebar, step card, nav bar, dialogs), never on small repeated elements, because backdrop blur re-blurs the live canvas every frame. Blur drops to 10px on phones. Solid fallback when `backdrop-filter` is unsupported or `prefers-reduced-transparency` is set.
+- **Glass** (`.glass`): smoky-navy translucent gradient (darkened in prompt 7 so white text stays readable over the bright neighborhood) + `backdrop-filter: blur(18px) saturate(150%)` + light edge + soft shadow. Used only on large panels (top bar, sidebar, step card, nav bar, dialogs), never on small repeated elements, because backdrop blur re-blurs the live canvas every frame. Blur drops to 10px on phones. Solid fallback when `backdrop-filter` is unsupported or `prefers-reduced-transparency` is set.
 - **Screens** (`#app[data-screen]`): `landing` (Begin / Continue / Review), `step`, `complete`. **Step modes** (`data-mode`): `reading` (centered card), `video` (wide card; the 16:9 frame fits the window), `scene` (compact card at the bottom so the 3D shows), `narration` (compact control card; Janet and the text use the stage). In `scene` and `narration` modes the empty part of the step screen passes clicks through to the stage.
 - **Layout:** ≥ 1024px: top bar + permanent sidebar (modules labeled only "Module 1", "Module 2", "Module 3", with locked/open/complete states, and the step list of the current module; the full module title appears above the step card). < 1024px: sidebar becomes a drawer (menu button, scrim, Esc closes, `inert` when closed). < 768px: icon-only buttons, smaller labels, tighter spacing, and the top-bar title wraps to two lines instead of being cut off.
 - **Accessibility:** real buttons, 44px touch targets, `:focus-visible` rings, focus moves to the new step's content, `aria-live` announcements, native `<dialog>` for Works Cited (focus kept inside, Esc closes), `prefers-reduced-motion` honored. System font stacks only (no font downloads).
-- **Works Cited:** entries sorted alphabetically (ignoring a leading quote mark or A/An/The), hanging indent, `*titles*` in italics.
+- **Works Cited:** entries in the file's order, exactly as written (no sorting, no corrections), hanging indent, `*titles*` in italics if the authors mark them. `[PLACEHOLDER]` entries are hidden from visitors; dev mode lists them at the end, marked. Quote captions show the linked entry in full.
 
 ---
 
@@ -302,7 +306,7 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 11 | 66% frame-skip limiter | Never stutters 60–90 Hz screens; halves 120 Hz+; saves laptop battery |
 | 12 | View insets + FOV widening | 3D content stays centered in the visible area on every screen shape |
 | 13 | Blob shadows, sprites, no shadow maps | Keeps 60 fps headroom on integrated GPUs |
-| 14 | Glow orbs in the background | Glassmorphism needs colorful content behind the frosted panels |
+| 14 | Glow orbs in the background (replaced in prompt 7 by the neighborhood, see 63) | Glassmorphism needs colorful content behind the frosted panels |
 | 15 | One rig, identity rest pose, +Z forward, camelCase joints | Any move plays on any character; names are valid three.js track paths |
 | 16 | Per-character materials, shared geometry | Individual effects (hit flash, fade) without extra GPU memory |
 | 17 | Neutral grey skin for all; arbitrary colors/proportions | Avoids Claude making representation or interpretive choices; authors decide |
@@ -348,8 +352,18 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 57 | Clips renamed `dann-interview-clip-NN.mp4` | The project's lowercase naming rule; the clip number from the original name is kept |
 | 58 | One works-cited id per author, all `[PLACEHOLDER]` | Every citation links to an entry now; writing MLA entries is the authors' work |
 | 59 | Quotations up to 70 words stay in one part; "…" is not a sentence end | Splitting a quotation mid-sentence (Christopher's quote) reads badly |
+| 60 | Works Cited shown in the authors' order with no automatic sorting (replaces the alphabetical sort from prompt 1) | It is their completed page; re-sorting or "fixing" entries would change their work |
+| 61 | `[PLACEHOLDER]` works-cited entries hidden from visitors, listed in dev mode | The completed page stays clean while missing sources stay visible to the authors |
+| 62 | Entries built from the prompt by script and compared to it exactly | Same exact-copy guarantee as the Module 1 text |
+| 63 | Good Place-style neighborhood of simple original shapes (trees, houses, lamps, clouds, butterflies) | Recognizable, bright, whimsical mood without copying any set, logo or asset from the series |
+| 64 | Time of day per module, cross-faded | A background that visibly changes through the course while staying calm enough to read over |
+| 65 | Frozen-yogurt shop small, back right, half behind one tree, with a clear sight line otherwise | An easter egg: findable but never the focus |
+| 66 | Smoky-navy glass, dark pill behind the module title, firmer narration bubble | White text must stay readable on a bright, colorful scene |
+| 67 | `NeutralToneMapping` instead of ACES | ACES muted and darkened the pastel palette |
+| 68 | Warm, neutral ground bounce light | A green ground bounce tinted the grey skin of the figures |
+| 69 | Instanced meshes for all repeated scenery | The whole neighborhood stays around 35 draw calls, keeping 60 fps |
 
-Open decisions for the authors (no defaults should be assumed): Module 2's intro, quote and analysis texts and videos; all MLA works-cited entries; Module 1 video posters and captions; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
+Open decisions for the authors (no defaults should be assumed): Module 2's intro, quote and analysis texts and videos; **a Works Cited entry for Sartre** (Module 1 quotes him; his id `sartre` is still `[PLACEHOLDER]`); italics for titles in works-cited entries (`*Title*`), if wanted; Module 1 video posters and captions; quiz questions and answers; works-cited entries; subtitle and completion texts; videos; number of segments (3 or 4) per module; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
 
 ---
 

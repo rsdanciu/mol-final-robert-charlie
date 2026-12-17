@@ -16,11 +16,12 @@
   --success: #5fe0b1;
   --danger: #ff8a9b;
 
-  /* Glass (see glass.css) */
-  --glass-top: rgba(255, 255, 255, 0.11);
-  --glass-bottom: rgba(255, 255, 255, 0.04);
-  --glass-edge: rgba(255, 255, 255, 0.16);
-  --glass-highlight: rgba(255, 255, 255, 0.22);
+  /* Glass (see glass.css). Smoky navy tint: the neighborhood behind is bright and
+     colorful, so a darker frosted glass keeps the white text readable. */
+  --glass-top: rgba(34, 32, 72, 0.64);
+  --glass-bottom: rgba(22, 22, 52, 0.52);
+  --glass-edge: rgba(255, 255, 255, 0.26);
+  --glass-highlight: rgba(255, 255, 255, 0.3);
   --glass-blur: 18px;
   --glass-saturate: 150%;
   --glass-shadow: 0 10px 40px rgba(3, 6, 20, 0.45);

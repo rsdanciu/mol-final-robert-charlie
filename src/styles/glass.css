@@ -259,6 +259,11 @@
 }
 
 /* MLA: alphabetical, double-spaced feel, half-inch hanging indent */
+.works-cited__entry.is-placeholder {
+  color: var(--text-faint);
+  font: 400 14px/1.5 var(--font-ui);
+}
+
 .works-cited__entry {
   margin-bottom: 14px;
   padding-left: 2em;
