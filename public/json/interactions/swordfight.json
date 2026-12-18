@@ -1,0 +1,62 @@
+{
+  "characters": {
+    "love": {
+      "name": "Love",
+      "colors": {
+        "top": "#7cc8ff",
+        "bottom": "#2c3e66",
+        "accent": "#e8eef9"
+      },
+      "scale": 1
+    },
+    "power": {
+      "name": "Power",
+      "colors": {
+        "top": "#b0566e",
+        "bottom": "#2a2238",
+        "accent": "#e8c26a"
+      },
+      "scale": 1.4
+    }
+  },
+  "beats": [
+    {
+      "id": "beat-1",
+      "buttonLabel": "Block",
+      "caption": "Power strikes first. Love blocks it.\nPower has the advantage from the start; Love is focused on defending instead of attacking.",
+      "loveClip": "block_pushback",
+      "powerClip": "attack_overhead"
+    },
+    {
+      "id": "beat-2",
+      "buttonLabel": "Block",
+      "caption": "Power strikes yet again, even harder this time. Love is knocked to the ground.\nPower seems to be superior because of its greater size and force that can overwhelm love.",
+      "loveClip": "knockdown_knee",
+      "powerClip": "attack_heavy"
+    },
+    {
+      "id": "beat-3",
+      "buttonLabel": "Rise",
+      "caption": "Love gets up off the ground and stands up.\nLove choses to get back up. The user has to press a button for this to happen. Choses to keep going.",
+      "loveClip": "stand_up",
+      "powerClip": "raise_sword"
+    },
+    {
+      "id": "beat-4",
+      "buttonLabel": "Disarm",
+      "caption": "Love parries one of Power’s strikes and Power’s sword flys away.\nLove never strikes Power one in this fight.",
+      "loveClip": "parry",
+      "powerClip": "disarmed_recoil"
+    },
+    {
+      "id": "beat-5",
+      "buttonLabel": "Forgive",
+      "caption": "Love drops its own sword and extends a hand to Power, helping Power off the ground.\nLove gives up its own weapon despite it winning the fight. Love gives up its power.",
+      "loveClip": [
+        "drop_sword",
+        "extend_hand"
+      ],
+      "powerClip": "bow_head"
+    }
+  ]
+}

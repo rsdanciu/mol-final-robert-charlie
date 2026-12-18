@@ -20,7 +20,7 @@ These come from Robert's original prompt and override everything else, including
 4. **Document every design choice** with its reason: update section 14 of this file in the same change.
 5. **Chat log.** Append every prompt and response to `chatlogs.md`: the full prompt verbatim, the full response verbatim, and timestamps for both (see section 15 for the format).
 6. Required figures (names only; their meaning is the authors' work): philosophers **Sartre, Camus, de Beauvoir, Fanon**; characters **Sisyphus, Evelyn** (*Everything Everywhere All at Once*), **Michael** (*The Good Place*).
-7. Do not choreograph the sword fight or decide which characters fight until a prompt specifies it.
+7. The sword fight follows prompt 12's script exactly (Love vs Power, five beats, section 10). Do not add anything to it (health, timing, extra moves or characters) unless a prompt asks; Love never strikes Power.
 8. Commit or push only when Robert asks. Pushing to `main` deploys the live site.
 
 ---
@@ -57,7 +57,8 @@ public/                        copied as-is to dist/ (served at BASE_URL)
     site.json                  site title + landing + completion text
     modules.json               ordered module list
     modules/<id>.json          ordered steps of one module
-    quizzes/<moduleId>.json    the 5-question quiz of one module
+    quizzes/<moduleId>.json    the 5-question quiz of one module (modules 1 and 2)
+    interactions/swordfight.json  the sword fight's characters and ordered beats (Module 3)
     works-cited.json           MLA entries
   assets/
     videos/                    *.mp4 (H.264, 720p, < 50 MB, faststart)
@@ -76,13 +77,13 @@ src/
                label.js (floating name label) · props.js (sword)
   animation/   moves.js (move library) · clips.js (move → AnimationClip) · Timeline.js
                moves.janet.js (Janet's idle, walk, present, wave, self) · moves.sisyphus.js (push, slump, trudge)
-               moves.dev.js (TEST ONLY moves)
+               moves.swordfight.js (the sword fight's 12 named clips) · moves.dev.js (TEST ONLY moves)
   narration/   script.js (text → parts, monologues) · TextPanel.js (WebGL word reveal, speech tail) · Sparkles.js
                backdrops/sisyphus.js (mountain + boulder scene behind the narration)
                Narrator.js (Janet on stage, layout, NarrationSession)
   input/       InputManager.js (keys + on-screen buttons → named actions)
   scenes/      registry.js (contract) · index.js (every registered id)
-               animations/devRigShowcase.js (TEST) · interactions/devInputTest.js (TEST)
+               interactions/swordfight.js (Module 3) · animations/devRigShowcase.js (TEST) · interactions/devInputTest.js (TEST)
   ui/          App.js (screens, navigation, gating, hash, insets) · ModuleNav.js · WorksCited.js
                VideoPlayer.js · DevTools.js (dev only, lazy-loaded)
                steps/ index.js (dispatch, modes, hints) · reading.js · narration.js · video.js · scene.js · quiz.js
@@ -134,7 +135,7 @@ Exactly 5 questions, each with exactly 4 choices and a `correctIndex` from 0 to 
 | --- | --- | --- | --- |
 | `module-1` | Caring for those around you: the life of a future doctor | interview with Christopher Dann (Charlie's brother) | **complete except the quiz**: intro, 5 segments, conclusion, quiz |
 | `module-2` | Existentialism and communism (renamed in prompt 10) | interview with Rodica Arhip, Robert's grandmother | **complete except the quiz**: intro, intro video, 4 segments (one per interview question), conclusion, quiz |
-| `module-3` | Swordfight | interactive sword fight (**do not build until its prompt**) | quiz only |
+| `module-3` | Swordfight | interactive sword fight (built in prompt 12) | `intro` (text, the authors' fight introduction) → `swordfight` (interaction) → `conclusion` (text, `[PLACEHOLDER]`). **No quiz** (prompt 12: a conclusion instead; `quizzes/module-3.json` was deleted) |
 
 - The "Focus" column is background from the prompt. It is not shown on the site; the intro text is the authors' to write.
 - **Intro:** a `text` step with information about the person.
@@ -145,13 +146,15 @@ Exactly 5 questions, each with exactly 4 choices and a `correctIndex` from 0 to 
   - **Janet's monologue** (`segment-1-analysis`.`monologue`): right after the sentence Robert named ("Sartre discusses the concept of essence versus existence: ... (Sartre 6).") appears, Janet speaks her two lines (text exactly from the prompt, without the quotation marks that delimited them there), centered, then the analysis continues.
   - **Sisyphus backdrop** (`backdrop` on `segment-2-quote-1`, `segment-2-quote-2`, `segment-2-analysis`): Sisyphus pushes a boulder up a mountain during question 2's quotes and analysis; his speech bubble appears on parts whose words mention Sisyphus. **His line (`backdrop.speech`) is `[PLACEHOLDER]` in all three steps:** what a character says is the authors' language (section 1), so Claude did not write it.
 - **Quotes written with their own quotation marks** (and in-text citation, as in Module 1) are shown exactly as written: no added marks, no decorative mark, no repeated location; the caption shows only the works-cited entry. Quotes without marks still get “ ” and the location.
-- **Quiz:** exactly one per module, always the last step.
+- **Quiz:** at most one per module, always its last step (modules 1 and 2 have one; Module 3 ends with its conclusion instead).
 - `npm run validate` fails on an analysis that isn't preceded by a video and a quote (or by another analysis: a conclusion), a missing, misplaced or malformed quiz, a malformed `monologue` (or one whose `after` sentence is not in the text exactly once) and an unknown `backdrop`. It warns about a video that doesn't start a segment, unless it follows a text step (an intro clip). The old rule that segment clips need `mustWatch: true` was removed in prompt 10.
 - **Optional fields on narrated steps** (`quote`, `analysis`, `janet`): `"monologue": { "after": "<a sentence of the text>", "lines": ["..."] }` and `"backdrop": { "id": "sisyphus", "speech": "..." }` (see section 10a).
 
-**Still scaffolding:** Module 3's texts, every quiz question and choice, the video posters and captions of Modules 1 and 2, Sisyphus's speech line, plus `completionTitle` and `completionBody`, are `[PLACEHOLDER]`. Each module gets its final content in its own prompt.
+**Still scaffolding:** Module 3's conclusion, every quiz question and choice, the video posters and captions of Modules 1 and 2, Sisyphus's speech line, plus `completionTitle` and `completionBody`, are `[PLACEHOLDER]`. Each module gets its final content in its own prompt.
 
-How to add a module: add it to `modules.json` → create `modules/<id>.json` and `quizzes/<id>.json` → `npm run validate`.
+How to add a module: add it to `modules.json` → create `modules/<id>.json` (and `quizzes/<id>.json` if it ends with a quiz) → `npm run validate`.
+
+**`interactions/swordfight.json`** (prompt 12): `{ "characters": { "love": { "name", "colors": { "top", "bottom", "accent" }, "scale" }, "power": {...} }, "beats": [{ "id", "buttonLabel", "caption", "loveClip", "powerClip" }] }`, beats in order. A clip field is one clip name from `SWORDFIGHT.clips` (`src/core/config.js`) or a list played in order (beat 5: Love `drop_sword` then `extend_hand`). Names, scales (Love 1, Power 1.4), button labels and captions are the authors'; each caption is the two lines the authors wrote for that beat, joined by a line break (their heading lines, such as "Block" or "Forgive step", only identified the beat and are not shown). **The colors are arbitrary identifiers chosen by Claude** (Love blue `#7cc8ff`, Power rose `#b0566e`), like the other figures' colors; change them freely. Built from the prompt by script with the exact-substring check. `npm run validate` checks its shape and clip names.
 
 ---
 
@@ -219,7 +222,7 @@ How to add a module: add it to `modules.json` → create `modules/<id>.json` and
 - **Moves are data** (`moves.js`, `registerMoves({...})`): `{ duration, loop, fade, tracks: { joint: { rot: [[t, [xDeg, yDeg, zDeg], ease?]], pos: [[t, [x, y, z], ease?]] } } }`. Rotations are Euler XYZ degrees from rest; positions are offsets from rest in meters for the default build. Eases: `inOut` (default), `in`, `out`, `linear`, `step`. The axis cheat sheet is at the top of `moves.js`.
 - **Clips** (`clips.js`): each move becomes a `THREE.AnimationClip` per character (cached): rotation keys become quaternions; easing is baked at 30 fps with slerp (three.js quaternion tracks only interpolate linearly); position offsets are scaled by the character's leg length. Unknown joint names warn once.
 - **Playback** (`Character.play(name, { fade, timeScale, weight, startAt, returnTo })`) through the character's own `THREE.AnimationMixer`: loops cross-fade; one-shots return a Promise (resolved `{ finished: true }` at the end or `{ finished: false }` if interrupted) and cross-fade back to the current loop (`returnTo: 'base'`), into another loop (`returnTo: 'moveName'`), or hold the final pose (`returnTo: null`). `await` makes sequencing easy.
-- **Core move:** `idle` (subtle breathing/sway). **Janet's moves** (`moves.janet.js`): `janet-idle` (hands clasped at the waist, head tilt), `janet-walk` (loop; speed matched to her travel), `janet-present-l` / `-r` (opens an arm toward the text), `janet-wave`, `janet-self` (hand on her chest: speaking about herself, used for monologue parts). **Sisyphus's moves** (`moves.sisyphus.js`): `sisyphus-push` (leaning into the boulder, loop), `sisyphus-slump` (one-shot, holds), `sisyphus-trudge` (heavy walk, loop). **Test-only moves:** `moves.dev.js` (`dev-raise-arm-r`, `dev-raise-arm-l`, `dev-squat`); delete once real moves exist. Since the real module structure arrived, no step uses the two test scenes (`dev-rig-showcase`, `dev-input-test`); they stay registered as working references for the sword fight. Sword moves go in their own file (e.g. `moves.sword.js`).
+- **Core move:** `idle` (subtle breathing/sway). **Janet's moves** (`moves.janet.js`): `janet-idle` (hands clasped at the waist, head tilt), `janet-walk` (loop; speed matched to her travel), `janet-present-l` / `-r` (opens an arm toward the text), `janet-wave`, `janet-self` (hand on her chest: speaking about herself, used for monologue parts). **Sisyphus's moves** (`moves.sisyphus.js`): `sisyphus-push` (leaning into the boulder, loop), `sisyphus-slump` (one-shot, holds), `sisyphus-trudge` (heavy walk, loop). **Test-only moves:** `moves.dev.js` (`dev-raise-arm-r`, `dev-raise-arm-l`, `dev-squat`); delete once real moves exist. Since the real module structure arrived, no step uses the two test scenes (`dev-rig-showcase`, `dev-input-test`); they stay registered as working references. The sword fight's clips live in `moves.swordfight.js` (section 10).
 - **Timeline** (`Timeline.js`): `.call(t, fn)`, `.tween(t, length, fn(k), ease)`, `.wait(t)`, `.onComplete(fn)`; drive it from `update(dt)`.
 
 ---
@@ -252,7 +255,12 @@ Contract (`registry.js`): a scene is `factory(ctx) → controller`.
 - Register each scene with one line in `src/scenes/index.js` (the single list of valid `animationId` / `interactionId` values). Unregistered ids log a console error at startup and count as complete when reached.
 - Animation steps get a progress bar and a Replay button after finishing; the step view disposes the scene, clears `stage.content` and resets the camera on exit.
 
-**Sword fight: what exists, what's pending.** Ready: shared rig and sockets, sword prop with tip/base markers, reusable keyframe moves through `AnimationMixer`, Promise-based one-shots, per-character time scale, input contexts with on-screen buttons and timing windows, the interaction lifecycle. Pending a future prompt: which two characters, the input/action list, the sword moves, and the choreography. Register it as `interactions.register('sword-fight', ...)` in `src/scenes/index.js`.
+**The sword fight (Module 3, prompt 12; `interactionId: "swordfight"`, `src/scenes/interactions/swordfight.js`).** A short, fixed script from `public/json/interactions/swordfight.json` (section 4):
+- **Characters:** Love (scale 1) and Power (scale 1.4) built with `createCharacter` on the shared rig, the same look as the other figures, with floating name labels. Each holds `createSword()` on the `handR` socket (the end of the right lower arm), mounted **in line with the forearm, tilted 10° forward** like a grip and turned flat side to the camera, and scaled with its character (the rig scales lengths, not the root). Love stands at x = -1.05 facing +X, Power at x = 1.1 facing -X; the camera frames both from the side with room for Power's raised sword.
+- **Flow:** both start in the guard `idle`. One on-screen button (labelled with the next beat's `buttonLabel`) or **Space**, through the shared input module (context `swordfight`, action `advance`), plays the next beat: Love's and Power's clips at once and the beat's caption (also an `aria-live` region). **Input is disabled while a beat plays.** A counter shows beats played ("2 / 5"). No health, no timing windows. After the fifth beat the final poses hold, the step completes (`complete()`), the button hides and **Replay** restarts the fight from the beginning (new characters, swords back in hand). **Dev mode:** "Skip fight (dev)" plays the remaining beats at 12× speed.
+- **Beats:** 1 Block: `attack_overhead` / `block_pushback` (Love slides back 0.45 m) · 2 Block: `attack_heavy` / `knockdown_knee` · 3 Rise: `raise_sword` / `stand_up` · 4 Disarm: `disarmed_recoil` / `parry`: at 0.44 s Power's sword is **removed from Power and attached to the scene** (`stage.content.attach`, keeping its world transform), flies in a spinning arc and lands flat on the ground; Power steps back · 5 Forgive: `bow_head` / `drop_sword` (Love's sword falls to the ground the same way) then `extend_hand` (Love steps toward Power). Love never strikes.
+- **Clips** (`src/animation/moves.swordfight.js`, one module): the 12 named clips, played through each character's `THREE.AnimationMixer`. Registered as `swordfight:<name>` so the fight's `idle` does not replace the project-wide `idle`. Clips that end in guard return to the fight idle; the others hold their last pose (`returnTo: null`), so the knee, the raised sword and the final poses stay. Scripted events (pushback, disarm, drop, step) are timed from the clip start in `EVENTS`.
+- **Failure:** a missing or invalid data file logs an error, shows a notice and counts as complete, like other scenes.
 
 ---
 
@@ -340,7 +348,7 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 36 | A failed quiz resets right away and shows only the score | Requested reset; the retake uses the same questions, so showing which were wrong would give answers away |
 | 37 | An unavailable quiz blocks instead of counting as complete | The 4/5 requirement must not be skippable by a network error; CI keeps broken quiz files off the live site |
 | 38 | `passScore` is in each JSON file; 5 questions and 4 choices are constants (`QUIZ_RULES`) | The authors can see the pass mark next to the questions; the fixed shape is checked in one place |
-| 39 | Module 3 has only its quiz step for now | The sword fight was explicitly deferred; an unregistered interaction would log errors |
+| 39 | Module 3 had only its quiz step until prompt 12 (see 82) | The sword fight was explicitly deferred; an unregistered interaction would log errors |
 | 40 | Narration is global by step type (`quote`, `analysis`, `janet`) | "Janet should appear at every quote and analysis step"; no JSON changes needed |
 | 41 | Text revealed in WebGL: canvas-drawn words, one quad per word, shader reveal | A true Three.js text reveal with crisp system fonts, no font downloads or extra libraries, one draw call per part |
 | 42 | Parts split automatically (paragraphs, then sentences, max 40 words) | Avoids big blocks without asking the authors for special markup; words are never altered |
@@ -383,8 +391,18 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 79 | Sisyphus's line left `[PLACEHOLDER]` | What a literary character says in the submitted site is the authors' language under the course policy (section 1) |
 | 80 | Module 2 clips re-encoded to 720p H.264 (HDR intro tone-mapped, question 1 clips joined) | The site's video rules (under 50 MB, 720p, H.264, faststart); HEVC/HDR does not play everywhere; Robert asked to combine MOL_1 and MOL_1.1 |
 | 81 | An analysis may follow an analysis; a video after a text step is an intro clip | Module 2's conclusion follows question 4's analysis, and its intro has its own video |
+| 82 | Module 3: intro text → sword fight → conclusion (text, `[PLACEHOLDER]`), no quiz; the quiz rule became "at most one, last" | Robert's structure for Module 3; the conclusion is a plain text step because Janet's analysis steps must follow a segment |
+| 83 | Sword fight data in `public/json/interactions/swordfight.json`, checked by `npm run validate` | Requested data file; content stays in JSON and a typo in a clip name never reaches the live site |
+| 84 | The 12 clips in one module, registered as `swordfight:<name>` | Requested names and one clip module; the prefix keeps the fight's guard "idle" from replacing every other figure's idle |
+| 85 | Sword mounted in line with the forearm (10° grip tilt), flat side to the camera | "Attached to the end of the right lower arm": the blade continues the arm, so swings and blocks read clearly from the side; the default socket mount held it at a right angle |
+| 86 | Beats wait for both clips; input disabled meanwhile; one button + Space through the input module | Exactly the requested controls: one step per press, no timing |
+| 87 | Disarm and drop: the sword is re-parented to the scene with `attach()` and animated along an arc to the ground | Requested ("removed from the Power character and added to the scene"); attach() keeps its world size and position so nothing jumps; Love's dropped sword falls the same way |
+| 88 | Small root slides for pushback, recoil and Love's step forward | "Pushed back a step" needs real travel; the shared clips only move joints |
+| 89 | Dev "Skip fight" fast-forwards the remaining beats (12×) | Requested skip button; fast-forwarding ends in the true final state (swords on the ground) instead of faking it |
+| 90 | Captions: the two lines under each beat's heading, joined by a line break; headings not shown | Each beat has one caption field; the headings ("Block", "Forgive step") named the beats rather than adding text |
+| 91 | Love and Power colors chosen by Claude as arbitrary identifiers | The prompt asked for colors in the data file but named none; like every figure's colors they carry no meaning and are the authors' to change |
 
-Open decisions for the authors (no defaults should be assumed): Sisyphus's speech-bubble line (`backdrop.speech` in Module 2, three steps); italics for titles in works-cited entries (`*Title*`), if wanted; video posters and captions (Modules 1 and 2); quiz questions and answers; completion texts; Module 3's content; which characters appear in which scenes; sword-fight characters, inputs and choreography; character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
+Open decisions for the authors (no defaults should be assumed): Sisyphus's speech-bubble line (`backdrop.speech` in Module 2, three steps); italics for titles in works-cited entries (`*Title*`), if wanted; video posters and captions (Modules 1 and 2); quiz questions and answers (modules 1 and 2); completion texts; Module 3's conclusion text; Love's and Power's colors (`swordfight.json`); character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
 
 ---
 

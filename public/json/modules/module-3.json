@@ -1,8 +1,20 @@
 [
   {
-    "id": "quiz",
+    "id": "intro",
     "order": 1,
-    "type": "quiz",
-    "quizId": "module-3"
+    "type": "text",
+    "body": "Module 3 contains an interactive sword fight which bridges the gap between the different ideas expressed in the two interviews we have conducted. The goal of the animation is to show love overcoming power. This fight will be demonstrated as a David-and-Goliath matchup. Power will be greater than Love. In the beginning, Power seems to be winning. Love takes away Power’s weapon but rather than killing Power, Love drops its own sword and offers a hand. This demonstrates the forgiveness associated with Love."
+  },
+  {
+    "id": "swordfight",
+    "order": 2,
+    "type": "interaction",
+    "interactionId": "swordfight"
+  },
+  {
+    "id": "conclusion",
+    "order": 3,
+    "type": "text",
+    "body": "[PLACEHOLDER]"
   }
 ]

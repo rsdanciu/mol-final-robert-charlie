@@ -6,7 +6,8 @@
  * Checks
  *  - every JSON file parses; modules, steps and works-cited follow the schema
  *    (same rules the browser uses: src/content/validate.js)
- *  - every module ends with a quiz, and every quiz file has the required shape
+ *  - a module has at most one quiz (its last step), and every quiz file has the required shape
+ *  - public/json/interactions/swordfight.json has the sword fight's shape and known clip names
  *  - every quote's sourceId exists in works-cited.json
  *  - every referenced video / poster / captions file exists ([PLACEHOLDER] is skipped)
  *  - every MP4 in public/assets/videos is under 50 MB, H.264, at most 720p (shorter side,
@@ -17,7 +18,7 @@
 import { open, readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateContent } from '../src/content/validate.js';
+import { swordfightProblems, validateContent } from '../src/content/validate.js';
 import { isPlaceholder, PATHS, VIDEO_RULES } from '../src/core/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,6 +78,13 @@ if (Array.isArray(modules)) {
   }
 }
 validateContent({ modules: modules ?? [], worksCited: worksCited ?? [], quizzesById }, logger);
+
+// ---- interaction data files --------------------------------------------------------
+const usesSwordfight = (modules ?? []).some((m) => Array.isArray(m?.steps) && m.steps.some((s) => s?.type === 'interaction' && s.interactionId === 'swordfight'));
+if (usesSwordfight) {
+  const fight = await readJson(`${PATHS.interactions}swordfight.json`);
+  if (fight !== undefined) for (const p of swordfightProblems(fight)) logger.error(`[swordfight] public/${PATHS.interactions}swordfight.json ${p}`);
+}
 
 // ---- files referenced by video steps -------------------------------------------------
 

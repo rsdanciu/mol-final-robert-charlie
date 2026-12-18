@@ -37,6 +37,29 @@ export const STEP_TYPES = Object.freeze(Object.keys(STEP_FIELDS));
  */
 export const NARRATED_TYPES = Object.freeze(['quote', 'analysis', 'janet']);
 
+/**
+ * The sword fight (Module 3, public/json/interactions/swordfight.json): the clip
+ * names a beat may use (each is a move in src/animation/moves.swordfight.js)
+ * and the two characters the file must define.
+ */
+export const SWORDFIGHT = Object.freeze({
+  clips: Object.freeze([
+    'idle',
+    'attack_overhead',
+    'attack_heavy',
+    'block_pushback',
+    'knockdown_knee',
+    'stand_up',
+    'raise_sword',
+    'parry',
+    'disarmed_recoil',
+    'drop_sword',
+    'extend_hand',
+    'bow_head',
+  ]),
+  characters: Object.freeze(['love', 'power']),
+});
+
 /** Backdrops registered in src/narration/Narrator.js (BACKDROPS). */
 export const BACKDROP_IDS = Object.freeze(['sisyphus']);
 
@@ -45,6 +68,7 @@ export const PATHS = Object.freeze({
   json: 'json/',
   modules: 'json/modules/',
   quizzes: 'json/quizzes/',
+  interactions: 'json/interactions/',
   videos: 'assets/videos/',
   posters: 'assets/videos/posters/',
   captions: 'assets/videos/captions/',

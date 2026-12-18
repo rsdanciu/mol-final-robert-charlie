@@ -20,6 +20,8 @@ export const jsonUrl = (file) => assetUrl(PATHS.json + file);
 export const moduleUrl = (file) => assetUrl(PATHS.modules + file);
 /** public/json/quizzes/<file> */
 export const quizUrl = (file) => assetUrl(PATHS.quizzes + file);
+/** public/json/interactions/<file> (data files of interaction scenes) */
+export const interactionUrl = (file) => assetUrl(PATHS.interactions + file);
 /** public/assets/videos/<file> */
 export const videoUrl = (file) => assetUrl(PATHS.videos + file);
 /** public/assets/videos/posters/<file> */

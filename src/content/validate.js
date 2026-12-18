@@ -1,4 +1,4 @@
-import { BACKDROP_IDS, NARRATED_TYPES, QUIZ_RULES, STEP_FIELDS, STEP_TYPES } from '../core/config.js';
+import { BACKDROP_IDS, NARRATED_TYPES, QUIZ_RULES, STEP_FIELDS, STEP_TYPES, SWORDFIGHT } from '../core/config.js';
 import { monologueCut } from '../narration/script.js';
 
 /**
@@ -189,12 +189,16 @@ function validateSegments(mod, error, warn) {
   });
 }
 
-/** Every module ends with exactly one quiz, stored in quizzes/<moduleId>.json. */
+/**
+ * A module has at most one quiz, stored in quizzes/<moduleId>.json, and it is
+ * the module's last step. (Modules 1 and 2 end with one; since prompt 12
+ * Module 3 ends with a conclusion instead.)
+ */
 function validateModuleQuiz(mod, quizzesById, error) {
   if (!Array.isArray(mod.steps)) return;
   const quizSteps = mod.steps.filter((s) => s?.type === 'quiz');
-  if (quizSteps.length !== 1 || mod.steps.at(-1)?.type !== 'quiz') {
-    error(`Module "${mod.id}" must have exactly one quiz, as its last step.`);
+  if (quizSteps.length > 1 || (quizSteps.length === 1 && mod.steps.at(-1)?.type !== 'quiz')) {
+    error(`Module "${mod.id}" may have only one quiz, and it must be its last step.`);
   }
   for (const step of quizSteps) {
     const where = `Step "${mod.id}/${step.id}"`;
@@ -231,6 +235,47 @@ export function quizProblems(quiz) {
     }
     if (!Number.isInteger(q?.correctIndex) || q.correctIndex < 0 || q.correctIndex >= QUIZ_RULES.choices) {
       problems.push(`${name} needs a "correctIndex" from 0 to ${QUIZ_RULES.choices - 1}.`);
+    }
+  });
+  return problems;
+}
+
+/**
+ * Everything wrong with public/json/interactions/swordfight.json; empty when it can be used.
+ * Shape: { characters: { love|power: { name, colors: { top, bottom, accent }, scale } },
+ *          beats: [{ id, buttonLabel, caption, loveClip, powerClip }] } in order.
+ * A clip field is one clip name or a list of names played in order.
+ */
+export function swordfightProblems(data) {
+  const problems = [];
+  const isText = (v) => typeof v === 'string' && v.trim() !== '';
+  if (!data || typeof data !== 'object') return ['must be an object with "characters" and "beats".'];
+  for (const id of SWORDFIGHT.characters) {
+    const c = data.characters?.[id];
+    if (!c || typeof c !== 'object') {
+      problems.push(`needs characters.${id}.`);
+      continue;
+    }
+    if (!isText(c.name)) problems.push(`characters.${id} needs a "name".`);
+    if (!c.colors || !['top', 'bottom', 'accent'].every((k) => isText(c.colors[k]))) {
+      problems.push(`characters.${id} needs "colors" with "top", "bottom" and "accent".`);
+    }
+    if (typeof c.scale !== 'number' || !(c.scale > 0)) problems.push(`characters.${id} needs a positive number "scale".`);
+  }
+  if (!Array.isArray(data.beats) || data.beats.length === 0) return [...problems, 'needs a non-empty "beats" array.'];
+  const ids = new Set();
+  data.beats.forEach((beat, i) => {
+    const name = `beat #${i + 1}`;
+    if (!isText(beat?.id)) problems.push(`${name} needs an "id".`);
+    else if (ids.has(beat.id)) problems.push(`${name} repeats the id "${beat.id}".`);
+    ids.add(beat?.id);
+    if (!isText(beat?.buttonLabel)) problems.push(`${name} needs a "buttonLabel".`);
+    if (typeof beat?.caption !== 'string') problems.push(`${name} needs a "caption" string.`);
+    for (const field of ['loveClip', 'powerClip']) {
+      const clips = [].concat(beat?.[field] ?? []);
+      if (clips.length === 0 || !clips.every((c) => SWORDFIGHT.clips.includes(c))) {
+        problems.push(`${name}: "${field}" must be a clip name (or a list of them) from: ${SWORDFIGHT.clips.join(', ')}.`);
+      }
     }
   });
   return problems;

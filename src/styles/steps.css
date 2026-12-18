@@ -374,6 +374,55 @@
   text-align: center;
 }
 
+/* ---- Sword fight panel (src/scenes/interactions/swordfight.js) ---- */
+.swordfight {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.swordfight__count {
+  color: var(--text-dim);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.swordfight__caption {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.swordfight__caption p {
+  margin: 0;
+}
+
+.swordfight__actions,
+.swordfight__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .swordfight {
+    grid-template-columns: auto 1fr;
+  }
+
+  .swordfight__caption {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 14px;
+  }
+
+  .swordfight__actions {
+    justify-content: flex-end;
+  }
+}
+
 /* ---- On-screen action buttons (created by the input module) ---- */
 
 .action-bar {
