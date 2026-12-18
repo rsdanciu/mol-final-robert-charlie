@@ -97,7 +97,7 @@ src/
 
 All text lives in `public/json/` and is fetched through `BASE_URL` with `cache: 'no-cache'`. Every text field is `[PLACEHOLDER]` until the authors write it.
 
-**`site.json`**: `{ "title", "subtitle", "completionTitle", "completionBody" }` (landing screen, top bar, browser tab title, completion screen). The title is **"Welcome to Life Onboarding"**; the subtitle (under it on the landing screen) is **"Robert Danciu and Charlie Dann"** (prompt 10); the completion screen's `completionTitle` / `completionBody` are the authors' **"You've Complete Life Onboarding"** / **"Welcome to the Good Life"** (prompt 16, placed exactly as written); `index.html` repeats it in `<title>` so the tab is right before the JSON loads, so change both together.
+**`site.json`**: `{ "title", "subtitle", "completionTitle", "completionBody" }` (landing screen, top bar, browser tab title, completion screen). The title is **"Welcome to Life Onboarding"**; the subtitle (under it on the landing screen) is **"Robert Danciu and Charlie Dann"** (prompt 10); the completion screen's `completionTitle` / `completionBody` are the authors' **"You've Completed LIfe Onboarding"** (prompt 17; was "You've Complete Life Onboarding" in prompt 16) / **"Welcome to the Good Life"** (prompt 16), placed exactly as written; `index.html` repeats it in `<title>` so the tab is right before the JSON loads, so change both together.
 
 **`modules.json`**: array, sorted by `order` at load:
 ```json
@@ -136,7 +136,7 @@ Exactly 5 questions, each with **2 to 4 choices** (`QUIZ_RULES` in `config.js`; 
 | --- | --- | --- | --- |
 | `module-1` | Caring for those around you: the life of a future doctor | interview with Christopher Dann (Charlie's brother) | **complete** (quiz since prompt 14): intro, 5 segments, conclusion, quiz |
 | `module-2` | Existentialism and communism (renamed in prompt 10) | interview with Rodica Arhip, Robert's grandmother | **complete** (quiz since prompt 14): intro, intro video, 4 segments (one per interview question), conclusion, quiz |
-| `module-3` | Swordfight | interactive sword fight (built in prompt 12) | **complete**: `intro` (text, the authors' fight introduction) → `swordfight` (interaction) → `conclusion` (text: the authors' overall conclusion, prompt 15; its three paragraphs, indented in the prompt, are separate paragraphs here). **No quiz** (prompt 12: a conclusion instead; `quizzes/module-3.json` was deleted) |
+| `module-3` | Swordfight | interactive sword fight (built in prompt 12) | **complete**: `intro` (text, the authors' fight introduction) → `swordfight` (interaction) → `conclusion` (text: the authors' overall conclusion, prompt 15, replaced by their revised version in prompt 17; its three paragraphs, indented in the prompt, are separate paragraphs here). **No quiz** (prompt 12: a conclusion instead; `quizzes/module-3.json` was deleted) |
 
 - The "Focus" column is background from the prompt. It is not shown on the site; the intro text is the authors' to write.
 - **Intro:** a `text` step with information about the person.
@@ -151,7 +151,7 @@ Exactly 5 questions, each with **2 to 4 choices** (`QUIZ_RULES` in `config.js`; 
 - `npm run validate` fails on an analysis that isn't preceded by a video and a quote (or by another analysis: a conclusion), a missing, misplaced or malformed quiz, a malformed `monologue` (or one whose `after` sentence is not in the text exactly once) and an unknown `backdrop`. It warns about a video that doesn't start a segment, unless it follows a text step (an intro clip). The old rule that segment clips need `mustWatch: true` was removed in prompt 10.
 - **Optional fields on narrated steps** (`quote`, `analysis`, `janet`): `"monologue": { "after": "<a sentence of the text>", "lines": ["..."] }` and `"backdrop": { "id": "sisyphus", "speech": "..." }` (see section 10a).
 
-**Still scaffolding (after prompt 16):** only every video `captions` (optional, skipped by the player, never visible). (A completion text that is `[PLACEHOLDER]` is still hidden from visitors, see decision 99.) **Posters** were made in prompt 15: one frame 1 s into each clip (`public/assets/videos/posters/<clip>.jpg`, the clip's own size, about 30 KB each). Each module gets its final content in its own prompt.
+**Still scaffolding (after prompt 17):** only every video `captions` (optional, skipped by the player, never visible). (A completion text that is `[PLACEHOLDER]` is still hidden from visitors, see decision 99.) **Posters** were made in prompt 15: one frame 1 s into each clip (`public/assets/videos/posters/<clip>.jpg`, the clip's own size, about 30 KB each). Each module gets its final content in its own prompt.
 
 How to add a module: add it to `modules.json` → create `modules/<id>.json` (and `quizzes/<id>.json` if it ends with a quiz) → `npm run validate`.
 
