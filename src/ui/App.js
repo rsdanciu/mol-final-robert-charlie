@@ -1,3 +1,4 @@
+import { isPlaceholder } from '../core/config.js';
 import { Emitter } from '../core/emitter.js';
 import { h, icon } from '../core/dom.js';
 import { formatBlocks, formatInline, stripMarkup } from '../core/format.js';
@@ -176,11 +177,13 @@ export class App extends Emitter {
       h('nav', { class: 'step-nav glass', 'aria-label': 'Step navigation' }, this.backBtn, h('div', { class: 'step-nav__center' }, this.dots, this.hint), this.nextBtn),
     );
 
+    // Completion texts still [PLACEHOLDER] are left out for visitors (dev mode shows them), like Works Cited entries.
+    const shown = (value) => this.dev || !isPlaceholder(value);
     this.completion = h(
       'section',
       { class: 'screen screen--complete glass', tabindex: '-1' },
-      h('h1', { class: 'landing__title', html: formatInline(site.completionTitle) }),
-      h('div', { class: 'prose', html: formatBlocks(site.completionBody) }),
+      shown(site.completionTitle) ? h('h1', { class: 'landing__title', html: formatInline(site.completionTitle) }) : null,
+      shown(site.completionBody) ? h('div', { class: 'prose', html: formatBlocks(site.completionBody) }) : null,
       h('button', { class: 'glass-btn', type: 'button', onClick: () => this.goTo(0, 0) }, 'Review modules'),
     );
 

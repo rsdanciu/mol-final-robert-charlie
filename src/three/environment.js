@@ -173,7 +173,7 @@ export function createEnvironment(stage) {
       lerpState(current, from, target, k);
       apply();
     }
-    neighborhood.update(dt, t);
+    if (neighborhood.group.visible) neighborhood.update(dt, t);
     if (!animate) return;
     const attr = particleGeometry.attributes.position;
     for (let i = 0; i < PARTICLE_COUNT; i++) {
@@ -197,6 +197,16 @@ export function createEnvironment(stage) {
       from = cloneState(current);
       target = stateOf(THEMES[name]);
       progress = 0;
+    },
+    /**
+     * Shows or hides the neighborhood and the plaza, for a step that brings its
+     * own set (the sword fight's arena, src/three/arena.js). Sky, lights, lawn
+     * and particles stay. The step turns them back on when it closes.
+     */
+    setScenery(visible) {
+      neighborhood.group.visible = visible;
+      plaza.visible = visible;
+      ring.visible = visible;
     },
     dispose() {
       removeUpdate();

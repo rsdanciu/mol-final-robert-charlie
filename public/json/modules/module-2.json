@@ -10,7 +10,7 @@
     "order": 2,
     "type": "video",
     "file": "arhip-interview-intro.mp4",
-    "poster": "[PLACEHOLDER]",
+    "poster": "arhip-interview-intro.jpg",
     "captions": "[PLACEHOLDER]",
     "mustWatch": false
   },
@@ -19,7 +19,7 @@
     "order": 3,
     "type": "video",
     "file": "arhip-interview-question-1.mp4",
-    "poster": "[PLACEHOLDER]",
+    "poster": "arhip-interview-question-1.jpg",
     "captions": "[PLACEHOLDER]",
     "mustWatch": false
   },
@@ -65,7 +65,7 @@
     "order": 8,
     "type": "video",
     "file": "arhip-interview-question-2.mp4",
-    "poster": "[PLACEHOLDER]",
+    "poster": "arhip-interview-question-2.jpg",
     "captions": "[PLACEHOLDER]",
     "mustWatch": false
   },
@@ -108,7 +108,7 @@
     "order": 12,
     "type": "video",
     "file": "arhip-interview-question-3.mp4",
-    "poster": "[PLACEHOLDER]",
+    "poster": "arhip-interview-question-3.jpg",
     "captions": "[PLACEHOLDER]",
     "mustWatch": false
   },
@@ -139,7 +139,7 @@
     "order": 16,
     "type": "video",
     "file": "arhip-interview-question-4.mp4",
-    "poster": "[PLACEHOLDER]",
+    "poster": "arhip-interview-question-4.jpg",
     "captions": "[PLACEHOLDER]",
     "mustWatch": false
   },

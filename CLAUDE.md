@@ -73,6 +73,7 @@ src/
   state/       progress.js (completion, unlock rules, localStorage)
   three/       Stage.js (renderer, loop, pausing, camera, insets) · environment.js (sky, ground, lights, themes)
                neighborhood.js (trees, houses, lamps, clouds, butterflies, frozen-yogurt shop) · themes.js · textures.js
+               arena.js (the sword fight's arena set)
   characters/  rig.js (shared figure + optional detail styles) · characters.js (8 definitions) · Character.js (mixer, play())
                label.js (floating name label) · props.js (sword)
   animation/   moves.js (move library) · clips.js (move → AnimationClip) · Timeline.js
@@ -96,7 +97,7 @@ src/
 
 All text lives in `public/json/` and is fetched through `BASE_URL` with `cache: 'no-cache'`. Every text field is `[PLACEHOLDER]` until the authors write it.
 
-**`site.json`**: `{ "title", "subtitle", "completionTitle", "completionBody" }` (landing screen, top bar, browser tab title, completion screen). The title is **"Welcome to Life Onboarding"**; the subtitle (under it on the landing screen) is **"Robert Danciu and Charlie Dann"** (prompt 10); `index.html` repeats it in `<title>` so the tab is right before the JSON loads, so change both together.
+**`site.json`**: `{ "title", "subtitle", "completionTitle", "completionBody" }` (landing screen, top bar, browser tab title, completion screen). The title is **"Welcome to Life Onboarding"**; the subtitle (under it on the landing screen) is **"Robert Danciu and Charlie Dann"** (prompt 10); the completion screen's `completionTitle` / `completionBody` are the authors' **"You've Complete Life Onboarding"** / **"Welcome to the Good Life"** (prompt 16, placed exactly as written); `index.html` repeats it in `<title>` so the tab is right before the JSON loads, so change both together.
 
 **`modules.json`**: array, sorted by `order` at load:
 ```json
@@ -135,7 +136,7 @@ Exactly 5 questions, each with **2 to 4 choices** (`QUIZ_RULES` in `config.js`; 
 | --- | --- | --- | --- |
 | `module-1` | Caring for those around you: the life of a future doctor | interview with Christopher Dann (Charlie's brother) | **complete** (quiz since prompt 14): intro, 5 segments, conclusion, quiz |
 | `module-2` | Existentialism and communism (renamed in prompt 10) | interview with Rodica Arhip, Robert's grandmother | **complete** (quiz since prompt 14): intro, intro video, 4 segments (one per interview question), conclusion, quiz |
-| `module-3` | Swordfight | interactive sword fight (built in prompt 12) | `intro` (text, the authors' fight introduction) → `swordfight` (interaction) → `conclusion` (text, `[PLACEHOLDER]`). **No quiz** (prompt 12: a conclusion instead; `quizzes/module-3.json` was deleted) |
+| `module-3` | Swordfight | interactive sword fight (built in prompt 12) | **complete**: `intro` (text, the authors' fight introduction) → `swordfight` (interaction) → `conclusion` (text: the authors' overall conclusion, prompt 15; its three paragraphs, indented in the prompt, are separate paragraphs here). **No quiz** (prompt 12: a conclusion instead; `quizzes/module-3.json` was deleted) |
 
 - The "Focus" column is background from the prompt. It is not shown on the site; the intro text is the authors' to write.
 - **Intro:** a `text` step with information about the person.
@@ -150,7 +151,7 @@ Exactly 5 questions, each with **2 to 4 choices** (`QUIZ_RULES` in `config.js`; 
 - `npm run validate` fails on an analysis that isn't preceded by a video and a quote (or by another analysis: a conclusion), a missing, misplaced or malformed quiz, a malformed `monologue` (or one whose `after` sentence is not in the text exactly once) and an unknown `backdrop`. It warns about a video that doesn't start a segment, unless it follows a text step (an intro clip). The old rule that segment clips need `mustWatch: true` was removed in prompt 10.
 - **Optional fields on narrated steps** (`quote`, `analysis`, `janet`): `"monologue": { "after": "<a sentence of the text>", "lines": ["..."] }` and `"backdrop": { "id": "sisyphus", "speech": "..." }` (see section 10a).
 
-**Still scaffolding (after prompt 14):** Module 3's `conclusion` body and the completion screen's `completionTitle` / `completionBody` (all three are shown to visitors as `[PLACEHOLDER]`), plus every video `poster` and `captions` in Modules 1 and 2 (skipped by the player, so not visible). Each module gets its final content in its own prompt.
+**Still scaffolding (after prompt 16):** only every video `captions` (optional, skipped by the player, never visible). (A completion text that is `[PLACEHOLDER]` is still hidden from visitors, see decision 99.) **Posters** were made in prompt 15: one frame 1 s into each clip (`public/assets/videos/posters/<clip>.jpg`, the clip's own size, about 30 KB each). Each module gets its final content in its own prompt.
 
 How to add a module: add it to `modules.json` → create `modules/<id>.json` (and `quizzes/<id>.json` if it ends with a quiz) → `npm run validate`.
 
@@ -261,6 +262,7 @@ Contract (`registry.js`): a scene is `factory(ctx) → controller`.
 - **Beats:** 1 Block: `attack_overhead` / `block_pushback` (Love slides back 0.45 m) · 2 Block: `attack_heavy` / `knockdown_knee` · 3 Rise: `raise_sword` / `stand_up` · 4 Disarm: `disarmed_recoil` / `parry`: at 0.44 s Power's sword is **removed from Power and attached to the scene** (`stage.content.attach`, keeping its world transform), flies in a spinning arc and lands flat on the ground; Power steps back · 5 Forgive: `bow_head` / `drop_sword` (Love's sword falls to the ground the same way) then `extend_hand` (Love steps toward Power). Love never strikes.
 - **Clips** (`src/animation/moves.swordfight.js`, one module): the 12 named clips, played through each character's `THREE.AnimationMixer`. Registered as `swordfight:<name>` so the fight's `idle` does not replace the project-wide `idle`. Clips that end in guard return to the fight idle; the others hold their last pose (`returnTo: null`), so the knee, the raised sword and the final poses stay. Scripted events (pushback, disarm, drop, step) are timed from the clip start in `EVENTS`.
 - **Failure:** a missing or invalid data file logs an error, shows a notice and counts as complete, like other scenes.
+- **Prompt 15:** every one-shot clip is stretched by `FIGHT_TEMPO` (1.6, in `moves.swordfight.js`; the guard idle keeps its pace), with the scripted events and slides stretched the same way. The fighters now travel across the floor: they start 2.9 m apart (Love -1.4, Power 1.5); Power closes in for each blow and backs off, Love is pushed back, steps into the parry and walks toward Power to offer the hand (positions are listed above `EVENTS`). At each blow the gap is about 2.2 m. The step shows the **arena** (`src/three/arena.js`: raked sand floor, podium wall with alternating crimson and gold banners, 12 torches with flickering emissive flames, four rows of stands, 44 outer pillars under a beam) and hides the neighborhood and plaza with `stage.environment.setScenery(false)`, restoring them when the step closes. The camera stands inside the podium wall (radius 9).
 
 ---
 
@@ -404,8 +406,13 @@ Unlocks every module, shows the FPS counter (fps, CPU ms/frame, draw calls, tria
 | 92 | Stale-page guard: each build's id is in `index.html` and `version.json`; a mismatch reloads the page once with `?v=<id>` before content loads (prompt 13) | Pages lets browsers keep `index.html` for 10 minutes while JSON is always revalidated, so right after a deploy old code met new content ("No interaction is registered as \"swordfight\""), or an old page could point at deleted script files. A sessionStorage flag prevents reload loops; `?v` is removed again once the page is current |
 | 93 | Quiz questions may have 2 to 4 choices (was exactly 4) | The authors' Module 2 has a True/False question; letters A, B... still follow the order, so "B and C" answers stay correct |
 | 94 | Quiz JSON built from the prompt by script; the "(c)" mark becomes `correctIndex` and is removed from the choice | Exact-copy guarantee for the authors' questions; leaving the mark in would give the answer away |
+| 95 | Fight clips stretched by one tempo factor (1.6×) instead of rewriting every key | "Increase the duration of each animation": one number keeps clips, events and slides in sync and is easy to tune |
+| 96 | More travel: start farther apart, close in for blows, fall back after them | "Move around the space a little more" while keeping every blow at the reach of Power's sword |
+| 97 | Arena built as a scene-owned set, with the environment's `setScenery()` hiding the neighborhood | "Just the sword fight tab": the set lives in `stage.content`, so it disappears with the step, and the shared sky, lights and particles keep the module's dusk mood |
+| 98 | Posters made from a frame of each clip | They come from the authors' own footage (no new content), show something before a video loads, and fill the last required poster fields |
+| 99 | Completion texts still `[PLACEHOLDER]` are hidden from visitors, shown in dev mode | Same approach as Works Cited: the live site never shows the token, while the authors still see what is missing |
 
-Open decisions for the authors (no defaults should be assumed): Module 3's conclusion text; the completion screen's title and text; italics for titles in works-cited entries (`*Title*`), if wanted; video posters and captions (Modules 1 and 2); Love's and Power's colors (`swordfight.json`); character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
+Open decisions for the authors (no defaults should be assumed): video captions (transcripts; Rodica's interview needs the English translation); italics for titles in works-cited entries (`*Title*`), if wanted; video posters and captions (Modules 1 and 2); Love's and Power's colors (`swordfight.json`); character colors/proportions/skin representation (including Janet's costume colors); where the `janet` step(s) go; when to remove the test scenes (`dev-rig-showcase`, `dev-input-test`, `moves.dev.js`).
 
 ---
 

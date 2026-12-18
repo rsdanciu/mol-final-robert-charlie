@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { SWORDFIGHT_MOVE } from '../../animation/moves.swordfight.js';
+import { FIGHT_TEMPO, SWORDFIGHT_MOVE } from '../../animation/moves.swordfight.js';
+import { createArena } from '../../three/arena.js';
 import { createCharacter } from '../../characters/Character.js';
 import { createSword } from '../../characters/props.js';
 import { h } from '../../core/dom.js';
@@ -26,12 +27,16 @@ import { input } from '../../input/InputManager.js';
  *    itself, flies in an arc and lands on the ground; Power steps back.
  *  - drop_sword: Love's sword leaves her hand and falls to the ground.
  *  - extend_hand: Love steps toward Power.
+ * The step shows an arena (src/three/arena.js) instead of the neighborhood
+ * and puts the neighborhood back when it closes. Clips run at FIGHT_TEMPO
+ * (slower than written) and the fighters travel between beats (EVENTS).
  * After the last beat the final poses hold, the step completes and a Replay
  * button restarts the fight from the beginning. In dev mode "Skip fight"
  * plays the remaining beats at high speed.
  */
-const LOVE_X = -1.05;
-const POWER_X = 1.1;
+// Starting spots: farther apart than striking range, so the fighters close in and fall back.
+const LOVE_X = -1.4;
+const POWER_X = 1.5;
 const SKIP_SPEED = 12;
 /** The sword sits in line with the forearm, tilted 10° forward like a grip (the socket's +Z points forward at rest). */
 const SWORD_GRIP = THREE.MathUtils.degToRad(80);
@@ -39,15 +44,33 @@ const SWORD_GRIP = THREE.MathUtils.degToRad(80);
 /** Clips that end back in the guard idle; every other clip holds its last pose. */
 const RETURNS_TO_IDLE = new Set(['attack_overhead', 'attack_heavy', 'block_pushback', 'stand_up', 'parry']);
 
-/** Seconds into a clip at which its scripted event happens. */
+/**
+ * Scripted events per clip: [seconds at the original pace, action]. Times and
+ * slide lengths are stretched by FIGHT_TEMPO like the clips. slide(who, meters,
+ * seconds): positive = toward the other fighter. Positions through the fight
+ * (x, Love / Power): start -1.4 / 1.5 → beat 1 Power closes to 0.8, Love is
+ * pushed to -1.9, Power settles to 1.1 → beat 2 Power lunges to 0.3, Love falls
+ * back to -2.05 → beat 3 Power backs off to 0.7 → beat 4 Love steps in to
+ * -1.55, Power recoils to 1.3 → beat 5 Love walks to -0.55. At every blow the
+ * gap is about 2.2 m, the reach of Power's arm and sword.
+ */
 const EVENTS = {
-  block_pushback: [{ at: 0.72, run: (f) => f.slide('love', -0.45, 0.4) }],
-  disarmed_recoil: [
-    { at: 0.44, run: (f) => f.disarmPower() },
-    { at: 0.5, run: (f) => f.slide('power', -0.3, 0.45) },
+  attack_overhead: [
+    [0, (f) => f.slide('power', 0.7, 0.45)],
+    [0.95, (f) => f.slide('power', -0.3, 0.5)],
   ],
-  drop_sword: [{ at: 0.32, run: (f) => f.dropLoveSword() }],
-  extend_hand: [{ at: 0.05, run: (f) => f.slide('love', 0.35, 0.8) }],
+  block_pushback: [[0.72, (f) => f.slide('love', -0.5, 0.4)]],
+  attack_heavy: [[0.1, (f) => f.slide('power', 0.8, 0.6)]],
+  knockdown_knee: [[1.0, (f) => f.slide('love', -0.15, 0.45)]],
+  raise_sword: [[0, (f) => f.slide('power', -0.4, 0.8)]],
+  stand_up: [],
+  parry: [[0, (f) => f.slide('love', 0.45, 0.4)]],
+  disarmed_recoil: [
+    [0.44, (f) => f.disarmPower()],
+    [0.5, (f) => f.slide('power', -0.6, 0.6)],
+  ],
+  drop_sword: [[0.32, (f) => f.dropLoveSword()]],
+  extend_hand: [[0.05, (f) => f.slide('love', 1.0, 1.1)]],
 };
 
 export function swordfight({ stage, panel, complete, dev }) {
@@ -77,6 +100,11 @@ export function swordfight({ stage, panel, complete, dev }) {
   controls.activate();
 
   stage.setCameraPose({ position: [0, 1.95, 7.3], target: [0, 1.4, 0] }, 1.0); // room for Power's raised sword
+
+  // The arena replaces the neighborhood for this step only (src/three/arena.js).
+  const arena = createArena({ reducedMotion: stage.reducedMotion });
+  stage.content.add(arena.group);
+  stage.environment?.setScenery(false);
 
   fetch(interactionUrl('swordfight.json'), { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -165,7 +193,7 @@ export function swordfight({ stage, panel, complete, dev }) {
       for (const name of [].concat(clips ?? [])) {
         if (this !== fight) return;
         const start = this.clock;
-        for (const event of EVENTS[name] ?? []) this.timers.push({ at: start + event.at, run: event.run });
+        for (const [at, run] of EVENTS[name] ?? []) this.timers.push({ at: start + at * FIGHT_TEMPO, run });
         const returnTo = RETURNS_TO_IDLE.has(name) ? SWORDFIGHT_MOVE('idle') : null;
         await fighter.character.play(SWORDFIGHT_MOVE(name), { returnTo });
       }
@@ -184,7 +212,7 @@ export function swordfight({ stage, panel, complete, dev }) {
     slide(who, toward, seconds) {
       const root = this[who].character.root;
       const direction = who === 'love' ? 1 : -1; // Love faces +X, Power faces -X
-      this.slides.push({ root, from: root.position.x, to: root.position.x + toward * direction, t: 0, seconds });
+      this.slides.push({ root, from: root.position.x, to: root.position.x + toward * direction, t: 0, seconds: seconds * FIGHT_TEMPO });
     }
 
     disarmPower() {
@@ -192,9 +220,9 @@ export function swordfight({ stage, panel, complete, dev }) {
       if (!sword.parent) return;
       stage.content.attach(sword); // keeps its world position, rotation and size
       const from = sword.position.clone();
-      const to = new THREE.Vector3(POWER_X + 1.25, 0.035, 0.9);
+      const to = new THREE.Vector3(this.power.character.root.position.x + 1.3, 0.035, 0.9);
       const end = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -2.2, 0));
-      this.flights.push({ sword, from, to, peak: 1.4, startQ: sword.quaternion.clone(), endQ: end, spins: 2, t: 0, seconds: 1.15 });
+      this.flights.push({ sword, from, to, peak: 1.6, startQ: sword.quaternion.clone(), endQ: end, spins: 2, t: 0, seconds: 1.15 * FIGHT_TEMPO });
     }
 
     dropLoveSword() {
@@ -204,7 +232,7 @@ export function swordfight({ stage, panel, complete, dev }) {
       const from = sword.position.clone();
       const to = new THREE.Vector3(from.x + 0.15, 0.035, from.z + 0.35);
       const end = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.4, 0));
-      this.flights.push({ sword, from, to, peak: 0.05, startQ: sword.quaternion.clone(), endQ: end, spins: 0, t: 0, seconds: 0.45 });
+      this.flights.push({ sword, from, to, peak: 0.05, startQ: sword.quaternion.clone(), endQ: end, spins: 0, t: 0, seconds: 0.55 });
     }
 
     update(dt) {
@@ -254,11 +282,14 @@ export function swordfight({ stage, panel, complete, dev }) {
   }
 
   return {
-    update(dt) {
+    update(dt, elapsed) {
+      arena.update(dt, elapsed);
       fight?.update(dt);
     },
     dispose() {
       disposed = true;
+      arena.dispose();
+      stage.environment?.setScenery(true);
       fight?.dispose();
       fight = null;
       controls.dispose();

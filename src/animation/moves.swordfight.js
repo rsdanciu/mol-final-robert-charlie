@@ -39,6 +39,14 @@ export const SWORDFIGHT_CLIPS = SWORDFIGHT.clips;
 
 export const SWORDFIGHT_MOVE = (name) => `swordfight:${name}`;
 
+/**
+ * Tempo of the fight's one-shot clips (prompt 15: "increase the duration of each
+ * animation"). Every key time below is written at the original pace and
+ * stretched by this factor; the scripted events in the fight scene use the same
+ * factor so they stay in sync. The guard idle keeps its own pace.
+ */
+export const FIGHT_TEMPO = 1.6;
+
 // ---- shared poses ----------------------------------------------------------------
 // Guard: sword arm forward, elbow bent, blade up and forward.
 const G = {
@@ -100,11 +108,12 @@ function track(joint, keys) {
 }
 
 /** Builds a move from [time, pose, ease?] keys; every joint follows the same key times. */
-function poses(duration, keys, { loop = false, fade = 0.25 } = {}) {
+function poses(duration, keys, { loop = false, fade = 0.25, tempo = FIGHT_TEMPO } = {}) {
+  const timed = keys.map(([t, ...rest]) => [t * tempo, ...rest]);
   const joints = ['spine', 'head', 'upperArmR', 'lowerArmR', 'upperArmL', 'lowerArmL', 'upperLegL', 'lowerLegL', 'upperLegR', 'lowerLegR'];
-  const tracks = Object.fromEntries(joints.map((j) => [j, track(j, keys)]));
-  tracks.hips = { pos: keys.map(([t, pose, ease]) => [t, pose.hips ?? G.hips, ...(ease ? [ease] : [])]) };
-  return { duration, loop, fade, tracks };
+  const tracks = Object.fromEntries(joints.map((j) => [j, track(j, timed)]));
+  tracks.hips = { pos: timed.map(([t, pose, ease]) => [t, pose.hips ?? G.hips, ...(ease ? [ease] : [])]) };
+  return { duration: duration * tempo, loop, fade, tracks };
 }
 
 const merge = (...parts) => Object.assign({}, G, ...parts);
@@ -123,11 +132,15 @@ registerMoves({
     loop: true,
     fade: 0.35,
     tracks: {
-      ...poses(2.6, [
-        [0, G],
-        [1.3, merge({ spine: [6, 0, 0], upperArmR: [-42, 0, -8], hips: [0, -0.04, 0] })],
-        [2.6, G],
-      ]).tracks,
+      ...poses(
+        2.6,
+        [
+          [0, G],
+          [1.3, merge({ spine: [6, 0, 0], upperArmR: [-42, 0, -8], hips: [0, -0.04, 0] })],
+          [2.6, G],
+        ],
+        { tempo: 1 },
+      ).tracks,
     },
   },
 

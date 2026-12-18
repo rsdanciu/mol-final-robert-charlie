@@ -31,6 +31,7 @@ async function boot() {
     labelContainer: document.getElementById('labels'),
   });
   const environment = stage.available ? createEnvironment(stage) : null;
+  stage.environment = environment; // scenes may swap the scenery (the sword-fight arena)
   stage.start();
 
   const loading = h('div', { class: 'boot-status', role: 'status' }, 'Loading…');
