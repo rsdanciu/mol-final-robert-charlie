@@ -18,7 +18,9 @@ import { App } from './ui/App.js';
 /**
  * Boot order:
  *  1. Start the 3D stage right away, so the background is alive while content loads.
- *  2. Load every JSON file (through BASE_URL) and validate it; problems go to the console.
+ *  2. Wait for the stale-page check (built pages only, see vite.config.js): an
+ *     outdated page reloads itself before it can pair old code with new content.
+ *     Then load every JSON file (through BASE_URL) and validate it; problems go to the console.
  *  3. Build the orientation UI and open the landing screen (or the step in the URL hash).
  *  4. Dev mode (?dev=1): load the developer tools.
  */
@@ -33,6 +35,8 @@ async function boot() {
 
   const loading = h('div', { class: 'boot-status', role: 'status' }, 'Loading…');
   root.append(loading);
+
+  await (window.__buildCheck ?? true);
 
   let content;
   try {

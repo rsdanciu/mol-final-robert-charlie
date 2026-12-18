@@ -880,3 +880,46 @@ Of course, Robert. Module 3 and the sword fight are built and working locally. N
 I noticed Prompt 10's work is already committed (`433226e`). `CLAUDE.md` is updated, including design decisions 82–91, and this exchange is logged in `chatlogs.md`.
 
 Let me know when you'd like it committed and pushed.
+
+## Entry 13
+
+**Prompt received:** 2026-12-18 05:29:17 CST (UTC-06:00)
+
+### Prompt (verbatim)
+
+````text
+I get this error on the module 3 interaction tab:
+
+No interaction is registered as "swordfight".
+````
+
+**Response given:** 2026-12-18 05:31:24 CST (UTC-06:00)
+
+### Response (verbatim)
+
+Of course, Robert. That error wasn't a bug in the fight. It was a caching mismatch right after your push, and I've added a fix so it can't happen to visitors again.
+
+**What happened**
+- Your "Prompt 11" commit (the fight) deployed successfully at 05:27, and the live site now has the fight code. I checked the live files.
+- GitHub Pages lets browsers keep `index.html` for up to 10 minutes, while the site always re-checks the content JSON.
+- So your browser ran the previous version's code, which has no fight registered, with the new Module 3 content. That pairing is exactly what produces this message.
+
+**Right now:** press Ctrl+Shift+R (hard refresh) on the site and the fight will load.
+
+**The fix (local, not pushed yet)**
+- Every build now gets an ID, written into `index.html` and into a small `version.json`.
+- Before the app loads any content, the page fetches `version.json` without the cache. If the IDs don't match, it reloads itself once from a fresh URL (`?v=<id>`), which is then removed from the address.
+- A guard stops it from reloading more than once.
+- This also covers an outdated page pointing at script files a deploy removed.
+- The dev server doesn't use it.
+- It only protects pages loaded after this fix goes live. Anyone who has the site open from before still needs one manual refresh.
+
+**Testing** (built site on a local preview server)
+- A normal load runs without reloading.
+- With a simulated newer deploy, the page reloaded exactly once and the fight worked.
+- After the versions matched again, the `?v=` marker was removed.
+- No console errors, and `npm run validate` gives 0 errors, 0 warnings.
+
+`CLAUDE.md` has decision 92 and a note in the deployment section, and this exchange is logged in `chatlogs.md`.
+
+Want me to commit and push this fix to main so it goes live?
