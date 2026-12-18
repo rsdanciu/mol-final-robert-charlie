@@ -13,7 +13,9 @@ import * as THREE from 'three';
  *    a glow color to white. No per-word work happens on the CPU per frame;
  *    only the `uTime` uniform changes.
  *  - A rounded, frosted-looking bubble behind the words is drawn with a
- *    signed-distance shader (crisp corners at any size).
+ *    signed-distance shader (crisp corners at any size). When Janet speaks
+ *    for herself (a monologue part) it gets a speech-bubble tail pointing
+ *    down at her, blended into the box by the same distance field.
  *
  * The text is also given to screen readers as plain text (see the step
  * renderer); WebGL text alone would be invisible to them.
@@ -30,6 +32,8 @@ const TEXT = '#f4f6ff';
 const DIM = '#b9c0dc';
 const FILL = '#0d1228';
 const FILL_ALPHA = 0.88; // opaque enough over the bright neighborhood
+/** Speech-bubble tail: length below the box and half its base width, CSS pixels. */
+export const TAIL = Object.freeze({ length: 18, halfBase: 13 });
 
 /** Reveal pacing, in seconds. */
 export const REVEAL = Object.freeze({ stagger: 0.05, duration: 0.6, reducedStagger: 0, reducedDuration: 0.25 });
@@ -217,13 +221,32 @@ const BUBBLE_FRAGMENT = /* glsl */ `
   uniform vec3 uFill;
   uniform float uFillAlpha;
   uniform vec3 uEdge;
+  uniform vec3 uTail; // x offset from the centre, length, enabled (0/1)
+  uniform float uTailBase;
   varying vec2 vP;
   float roundedBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
+  // Isosceles triangle with its tip at the origin and its base at y = q.y (Inigo Quilez).
+  float triangle(vec2 p, vec2 q) {
+    p.x = abs(p.x);
+    vec2 a = p - q * clamp(dot(p, q) / dot(q, q), 0.0, 1.0);
+    vec2 b = p - q * vec2(clamp(p.x / q.x, 0.0, 1.0), 1.0);
+    float s = -sign(q.y);
+    vec2 d = min(vec2(dot(a, a), s * (p.x * q.y - p.y * q.x)), vec2(dot(b, b), s * (p.y - q.y)));
+    return -sqrt(d.x) * sign(d.y);
+  }
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }
   void main() {
     float d = roundedBox(vP, uHalf, uRadius);
+    if (uTail.z > 0.5) {
+      vec2 tip = vec2(uTail.x, -uHalf.y - uTail.y);
+      d = smin(d, triangle(vP - tip, vec2(uTailBase, uTail.y + 8.0)), 5.0);
+    }
     float inside = 1.0 - smoothstep(-0.75, 0.75, d);
     // Soft vertical sheen like the glass panels: lighter at the top.
     float sheen = clamp(vP.y / (uHalf.y * 2.0) + 0.5, 0.0, 1.0);
@@ -250,9 +273,10 @@ export class TextPanel {
 
   /**
    * @param layout   result of layoutPart()
-   * @param options  { kind, pixelRatio, reducedMotion }
+   * @param options  { kind, pixelRatio, reducedMotion, tail }
+   *   tail: x of the speech-bubble tail's tip, from the panel's left edge (null = no tail)
    */
-  constructor(layout, { kind, pixelRatio = 1, reducedMotion = false }) {
+  constructor(layout, { kind, pixelRatio = 1, reducedMotion = false, tail = null }) {
     this.layout = layout;
     this.width = layout.width;
     this.height = layout.height;
@@ -276,7 +300,10 @@ export class TextPanel {
       uFill: { value: srgb(FILL) },
       uFillAlpha: { value: FILL_ALPHA },
       uEdge: { value: srgb(theme.edge) },
+      uTail: { value: new THREE.Vector3(0, TAIL.length, 0) },
+      uTailBase: { value: TAIL.halfBase },
     };
+    this.setTail(tail);
     const bubble = new THREE.Mesh(
       new THREE.PlaneGeometry(this.width + 2 * margin, this.height + 2 * margin),
       new THREE.ShaderMaterial({
@@ -384,6 +411,18 @@ export class TextPanel {
     words.renderOrder = 2;
     words.frustumCulled = false;
     this.group.add(words);
+  }
+
+  /** Moves the speech-bubble tail's tip to x (from the panel's left edge), or removes it (null). */
+  setTail(x) {
+    const u = this.bubbleUniforms.uTail.value;
+    if (x === null || x === undefined) {
+      u.z = 0;
+      return;
+    }
+    const limit = this.width / 2 - Math.min(22, this.height / 2) - TAIL.halfBase;
+    u.x = Math.max(-limit, Math.min(limit, x - this.width / 2));
+    u.z = 1;
   }
 
   /** Top-left corner on screen, CSS pixels. */

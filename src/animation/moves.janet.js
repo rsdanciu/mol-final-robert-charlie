@@ -9,6 +9,8 @@ import { registerMoves } from './moves.js';
  *   janet-present-l  opens her left arm toward text on her left (screen right), then relaxes
  *   janet-present-r  the same with her right arm (text on screen left)
  *   janet-wave       a friendly wave with her right hand
+ *   janet-self       speaking about herself: right hand to her chest, left hand
+ *                    opening a little, a small nod (used for monologue parts)
  */
 const CLASP_L = [-12, -40, -8];
 const CLASP_R = [-12, 40, 8];
@@ -46,6 +48,19 @@ registerMoves({
       upperArmR: { rot: [[0, [-18, 0, -5]], [0.45, [16, 0, -5]], [0.9, [-18, 0, -5]]] },
       lowerArmL: { rot: [[0, [-14, 0, 0]], [0.45, [-26, 0, 0]], [0.9, [-14, 0, 0]]] },
       lowerArmR: { rot: [[0, [-26, 0, 0]], [0.45, [-14, 0, 0]], [0.9, [-26, 0, 0]]] },
+    },
+  },
+
+  'janet-self': {
+    duration: 3.2,
+    fade: 0.3,
+    tracks: {
+      upperArmR: { rot: [[0, CLASP_R], [0.5, [-26, 24, 16], 'out'], [2.6, [-26, 24, 16]], [3.2, CLASP_R]] },
+      lowerArmR: { rot: [[0, CLASP_ELBOW], [0.5, [-104, 0, 0], 'out'], [2.6, [-104, 0, 0]], [3.2, CLASP_ELBOW]] },
+      upperArmL: { rot: [[0, CLASP_L], [0.6, [-22, -6, 16]], [2.6, [-22, -6, 16]], [3.2, CLASP_L]] },
+      lowerArmL: { rot: [[0, CLASP_ELBOW], [0.6, [-46, 0, 0]], [2.6, [-46, 0, 0]], [3.2, CLASP_ELBOW]] },
+      spine: { rot: [[0, [0, 0, 0]], [0.5, [-3, 0, 0]], [2.6, [-2, 0, 1]], [3.2, [0, 0, 0]]] },
+      head: { rot: [[0, [0, 0, 0]], [0.6, [7, 0, 5]], [1.3, [1, 0, -3]], [2.1, [6, 0, 4]], [2.6, [3, 0, 2]], [3.2, [0, 0, 0]]] },
     },
   },
 

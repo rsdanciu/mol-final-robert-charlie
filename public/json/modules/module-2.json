@@ -3,80 +3,177 @@
     "id": "intro",
     "order": 1,
     "type": "text",
-    "body": "[PLACEHOLDER]"
+    "body": "Robert’s Grandmother, Rodica Arhip. Rodica grew up in communist Romania, where she faced harsh restrictions and regulations that impacted her freedom. Throughout our interview, she discusses the choices that she made that impacted her life and the lives of others around her.\nNote: Rodica only speaks Romanian, so this interview is translated by Robert Danciu."
+  },
+  {
+    "id": "intro-video",
+    "order": 2,
+    "type": "video",
+    "file": "arhip-interview-intro.mp4",
+    "poster": "[PLACEHOLDER]",
+    "captions": "[PLACEHOLDER]",
+    "mustWatch": false
   },
   {
     "id": "segment-1-video",
-    "order": 2,
+    "order": 3,
     "type": "video",
-    "file": "[PLACEHOLDER]",
+    "file": "arhip-interview-question-1.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
-    "id": "segment-1-quote",
-    "order": 3,
+    "id": "segment-1-quote-1",
+    "order": 4,
     "type": "quote",
-    "text": "[PLACEHOLDER]",
-    "sourceId": "placeholder-source-1",
-    "location": "[PLACEHOLDER]"
+    "text": "“Man is nothing else but that which he makes of himself” (Sartre 6).",
+    "sourceId": "sartre",
+    "location": 6
+  },
+  {
+    "id": "segment-1-quote-2",
+    "order": 5,
+    "type": "quote",
+    "text": "“This downfall represents a moral fault if the subject consents to it; if it is inflicted upon him, it spells frustration and oppression” (de Beauvoir 16).",
+    "sourceId": "de-beauvoir",
+    "location": 16
+  },
+  {
+    "id": "segment-1-quote-3",
+    "order": 6,
+    "type": "quote",
+    "text": "“In both cases it is an absolute evil” (de Beauvoir 16).",
+    "sourceId": "de-beauvoir",
+    "location": 16
   },
   {
     "id": "segment-1-analysis",
-    "order": 4,
+    "order": 7,
     "type": "analysis",
-    "body": "[PLACEHOLDER]"
+    "body": "Rodica discusses how she was not allowed to leave the country or interact with anyone outside Romania. Sartre discusses the concept of essence versus existence: people gain essence through their life experiences and choices because “man is nothing else but that which he makes of himself” (Sartre 6). The communist regime restricted Rodica, both mentally and physically. It influenced the ideas and experiences she had access to. She could only make decisions based on the limited information the regime allowed.\nDe Beauvoir explains how life can fall into “stagnation.” This means that a person is stuck in their current conditions instead of freely making choices. De Beauvoir states that if a person consents to this state of “stagnation,” it is a result of their own moral failure. Otherwise, if it's forced upon them, it is oppression. De Beauvoir makes this distinction not to say one situation is better or worse than the other, but to highlight the difference in who is responsible. De Beauvoir believes that “in both cases it is an absolute evil” (de Beauvoir 16). Rodica’s limits were not chosen, but instead placed upon her by the government.\nDe Beauvoir’s commentary reveals a lapse in Sartre’s views: Sartre says that every man is what “he makes of himself,” and he does not accept any circumstances as an excuse. Sartre omits the fact that a situation can block freedom from outside. This extension of Sartre’s argument shows that Rodica’s limited choices reflect her situation, not a failure of her own. This experience shows how much these different philosophies depend on life conditions and opportunities.",
+    "monologue": {
+      "after": "Sartre discusses the concept of essence versus existence: people gain essence through their life experiences and choices because “man is nothing else but that which he makes of himself” (Sartre 6).",
+      "lines": [
+        "My choices and life experiences have greatly influenced how I live my life and my purpose.",
+        "I was deceived by Michael; certain truths about the Good Place were hidden from me. I was not able to fully establish my essence and meaning."
+      ]
+    }
   },
   {
     "id": "segment-2-video",
-    "order": 5,
+    "order": 8,
     "type": "video",
-    "file": "[PLACEHOLDER]",
+    "file": "arhip-interview-question-2.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
-    "id": "segment-2-quote",
-    "order": 6,
+    "id": "segment-2-quote-1",
+    "order": 9,
     "type": "quote",
-    "text": "[PLACEHOLDER]",
-    "sourceId": "placeholder-source-2",
-    "location": "[PLACEHOLDER]"
+    "text": "“The workman of today works everyday in his life at the same tasks, and his fate is no less absurd” (Camus 25).",
+    "sourceId": "camus",
+    "location": 25,
+    "backdrop": {
+      "id": "sisyphus",
+      "speech": "[PLACEHOLDER]"
+    }
+  },
+  {
+    "id": "segment-2-quote-2",
+    "order": 10,
+    "type": "quote",
+    "text": "“The struggle itself toward the heights is enough to fill a man’s heart. One must imagine Sisyphus happy” (Camus 26).",
+    "sourceId": "camus",
+    "location": 26,
+    "backdrop": {
+      "id": "sisyphus",
+      "speech": "[PLACEHOLDER]"
+    }
   },
   {
     "id": "segment-2-analysis",
-    "order": 7,
+    "order": 11,
     "type": "analysis",
-    "body": "[PLACEHOLDER]"
+    "body": "In communist Romania, food was rationed; families had to wait in lines to receive their limited allocated amounts of simple daily items, like milk and produce. Every day, Rodica was forced to work hard to get enough food and resources to support her family. Rodica faced a fate “no less absurd” than the workman Camus describes (Camus 25). Her task is synonymous to Sisyphus’s repetitive punishment. No matter what she achieved one day, the next would bring the same intensive and important task. Rodica describes how she was able to find meaning through this repetitive struggle by leaning on her family, specifically her daughter. The “struggle itself” of providing for her family is what made Rodica’s life meaningful (Camus 26). Unlike Sisyphus, Rodica cannot be “[imagined] happy” in this situation: many families in Romania faced large food insecurity which caused a lot of problems. When applied to the real world, Camus’s observations do not always hold up fully. Rodica gains a purpose from the work but not happiness.",
+    "backdrop": {
+      "id": "sisyphus",
+      "speech": "[PLACEHOLDER]"
+    }
   },
   {
     "id": "segment-3-video",
-    "order": 8,
+    "order": 12,
     "type": "video",
-    "file": "[PLACEHOLDER]",
+    "file": "arhip-interview-question-3.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
-    "id": "segment-3-quote",
-    "order": 9,
+    "id": "segment-3-quote-1",
+    "order": 13,
     "type": "quote",
-    "text": "[PLACEHOLDER]",
-    "sourceId": "placeholder-source-3",
-    "location": "[PLACEHOLDER]"
+    "text": "“A man who belongs to some communist or revolutionary society wills certain concrete ends, which imply the will to freedom, but that freedom is willed in community” (Sartre 19).",
+    "sourceId": "sartre",
+    "location": 19
+  },
+  {
+    "id": "segment-3-quote-2",
+    "order": 14,
+    "type": "quote",
+    "text": "“For as long as hope remains and meaning is preserved, the possibility of overcoming oppression stays alive” (West 45).",
+    "sourceId": "west",
+    "location": 45
   },
   {
     "id": "segment-3-analysis",
-    "order": 10,
+    "order": 15,
     "type": "analysis",
-    "body": "[PLACEHOLDER]"
+    "body": "Rodica describes the restrictions against assembling or meeting in large groups. She describes gatherings that were part of Cenaclul Flacăra, a cultural movement in communist Romania led by poet Adrian Păunescu. Oppressed groups gain power when they become a collective unit; their “freedom is willed in community” (Sartre 19). For Rodica, this musical group allowed her to gain a sense of community. Gatherings and bonding with members over music gave Rodica and others hope, something that West says is key to ensuring that “the possibility of overcoming oppression stays alive” (West 45). People bonded not only over music and other forms of culture but over the fact that they were resisting common oppression. The regime eventually banned Cenaclul Flacăra in 1985. For Rodica, those restrictions made these shared spaces even more meaningful."
+  },
+  {
+    "id": "segment-4-video",
+    "order": 16,
+    "type": "video",
+    "file": "arhip-interview-question-4.mp4",
+    "poster": "[PLACEHOLDER]",
+    "captions": "[PLACEHOLDER]",
+    "mustWatch": false
+  },
+  {
+    "id": "segment-4-quote-1",
+    "order": 17,
+    "type": "quote",
+    "text": "“The existentialist says that the coward makes himself cowardly, the hero makes himself heroic; and that there is always a possibility for the coward to give up cowardice and for the hero to stop being a hero” (Sartre 14).",
+    "sourceId": "sartre",
+    "location": 14
+  },
+  {
+    "id": "segment-4-quote-2",
+    "order": 18,
+    "type": "quote",
+    "text": "“In choosing for himself he chooses for all men” (Sartre 6).",
+    "sourceId": "sartre",
+    "location": 6
+  },
+  {
+    "id": "segment-4-analysis",
+    "order": 19,
+    "type": "analysis",
+    "body": "When asked what she would change about her life, Rodica says she wishes she had been more courageous. She follows the existentialist view that the “hero makes himself heroic:” a hero is not born (Sartre 14). She wishes she had advocated more against the oppressive regime she lived under so that future generations could have had the opportunities she did not have. She wishes she had used her decisions to “choose for all men,” and make a difference in Romania (Sartre 6)."
+  },
+  {
+    "id": "conclusion",
+    "order": 20,
+    "type": "analysis",
+    "body": "Throughout the interview, Rodica provides a lot of insight into how she found meaning and purpose while living under an oppressive regime: she found meaning from the repetitive tasks that she did to support her family and by finding a community of people with shared interests and cultures. Looking back, she also wishes she had shown more courage which could have impacted the generations after her.\n\nRodica’s experiences both support and challenge existentialist ideals. Like Sartre, Rodica believes her choices are extremely important to defining one’s essence and purpose. Her life shows something that Sartre leaves out: living under harsh rules and regulations diminish a person’s ability to establish one their essence."
   },
   {
     "id": "quiz",
-    "order": 11,
+    "order": 21,
     "type": "quiz",
     "quizId": "module-2"
   }

@@ -27,6 +27,19 @@ export const STEP_FIELDS = Object.freeze({
 
 export const STEP_TYPES = Object.freeze(Object.keys(STEP_FIELDS));
 
+/**
+ * Optional fields of narrated steps (quote, analysis, janet):
+ *   "monologue": { "after": "<a sentence of the text>", "lines": ["...", "..."] }
+ *       Janet speaks for herself (centered, speech bubbles) right after that sentence appears.
+ *   "backdrop": { "id": "<one of BACKDROP_IDS>", "speech": "..." }
+ *       A small scene behind the narration; "speech" is what its character says
+ *       when a part mentions him.
+ */
+export const NARRATED_TYPES = Object.freeze(['quote', 'analysis', 'janet']);
+
+/** Backdrops registered in src/narration/Narrator.js (BACKDROPS). */
+export const BACKDROP_IDS = Object.freeze(['sisyphus']);
+
 /** Folder layout under public/ (served at import.meta.env.BASE_URL). */
 export const PATHS = Object.freeze({
   json: 'json/',

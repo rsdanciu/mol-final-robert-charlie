@@ -1,4 +1,5 @@
-import { QUIZ_RULES, STEP_FIELDS, STEP_TYPES } from '../core/config.js';
+import { BACKDROP_IDS, NARRATED_TYPES, QUIZ_RULES, STEP_FIELDS, STEP_TYPES } from '../core/config.js';
+import { monologueCut } from '../narration/script.js';
 
 /**
  * Schema checks for the JSON content. Used in two places:
@@ -127,6 +128,33 @@ function validateSteps(mod, error, warn) {
         error(`${where}: "${field}" must be a string.`);
       }
     }
+    validateNarrationExtras(step, where, error);
+  }
+}
+
+/** The optional "monologue" and "backdrop" fields (see NARRATED_TYPES in config.js). */
+function validateNarrationExtras(step, where, error) {
+  for (const field of ['monologue', 'backdrop']) {
+    if (field in step && !NARRATED_TYPES.includes(step.type)) {
+      error(`${where}: "${field}" only works on ${NARRATED_TYPES.join(', ')} steps.`);
+    }
+  }
+  if ('monologue' in step && NARRATED_TYPES.includes(step.type)) {
+    const m = step.monologue;
+    const isText = (v) => typeof v === 'string' && v.trim() !== '';
+    if (!m || typeof m !== 'object' || !isText(m.after) || !Array.isArray(m.lines) || m.lines.length === 0 || !m.lines.every(isText)) {
+      error(`${where}: "monologue" must be { "after": "<a sentence of the text>", "lines": ["...", ...] }.`);
+    } else if (monologueCut(step) < 0) {
+      error(`${where}: "monologue.after" must appear exactly once in the step's text: "${preview(m.after)}"`);
+    }
+  }
+  if ('backdrop' in step && NARRATED_TYPES.includes(step.type)) {
+    const b = step.backdrop;
+    if (!b || typeof b !== 'object' || !BACKDROP_IDS.includes(b.id)) {
+      error(`${where}: "backdrop" needs an "id" from: ${BACKDROP_IDS.join(', ')}.`);
+    } else if ('speech' in b && typeof b.speech !== 'string') {
+      error(`${where}: "backdrop.speech" must be a string.`);
+    }
   }
 }
 
@@ -134,14 +162,18 @@ function validateSteps(mod, error, warn) {
  * Segments: an interview clip, then one or more quotes, then the analysis, as
  * consecutive steps (video, quote, [quote...], analysis). A module may have
  * any number of segments; they are found by their step types, so adding one
- * only means adding its steps.
+ * only means adding its steps. A video right after a text step (an intro
+ * clip) stands on its own, and an analysis may follow an analysis (a
+ * conclusion after the last segment). Since prompt 10 no clip has to be watched to the
+ * end ("mustWatch" is the authors' choice per video).
  */
 function validateSegments(mod, error, warn) {
   if (!Array.isArray(mod.steps)) return;
   const typeAt = (i) => mod.steps[i]?.type;
   mod.steps.forEach((step, i) => {
     const where = `Step "${mod.id}/${step?.id}"`;
-    if (step?.type === 'analysis') {
+    // An analysis may also follow another analysis (a conclusion after the last segment).
+    if (step?.type === 'analysis' && typeAt(i - 1) !== 'analysis') {
       let j = i - 1;
       while (typeAt(j) === 'quote') j--;
       if (j === i - 1 || typeAt(j) !== 'video') {
@@ -151,10 +183,8 @@ function validateSegments(mod, error, warn) {
     if (step?.type !== 'video') return;
     let j = i + 1;
     while (typeAt(j) === 'quote') j++;
-    if (j === i + 1 || typeAt(j) !== 'analysis') {
+    if ((j === i + 1 || typeAt(j) !== 'analysis') && typeAt(i - 1) !== 'text') {
       warn(`${where}: this video is not followed by quote(s) and an analysis, so it does not form a segment.`);
-    } else if (step.mustWatch !== true) {
-      error(`${where}: segment clips must have "mustWatch": true.`);
     }
   });
 }

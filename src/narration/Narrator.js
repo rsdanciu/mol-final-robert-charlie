@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { createCharacter } from '../characters/Character.js';
 import { radialTexture } from '../three/textures.js';
 import '../animation/moves.janet.js';
-import { layoutPart, TextPanel } from './TextPanel.js';
+import { layoutPart, TAIL, TextPanel } from './TextPanel.js';
 import { Sparkles } from './Sparkles.js';
+import { createSisyphusBackdrop } from './backdrops/sisyphus.js';
 
 /**
  * THE NARRATOR: Janet presents every quote, analysis and "janet" step.
@@ -29,8 +30,21 @@ import { Sparkles } from './Sparkles.js';
  * (phones) put Janet small at the bottom and the text above her. The text
  * shrinks to fit when a part is long for the space.
  *
+ * Monologue parts (Janet speaking for herself, see script.js): Janet goes to
+ * the centre of the free area, stands in her spotlight facing the viewer with
+ * a hand on her chest, and the line appears in a speech bubble above her.
+ *
+ * Backdrops: a step's "backdrop" ({ id, ... }) adds a small scene behind the
+ * narration (BACKDROPS below). It stays while consecutive steps use the same
+ * backdrop, sits at the bottom centre between Janet's two spots, and keeps
+ * the text above it. A backdrop may react to parts (Sisyphus speaks when a
+ * part mentions him).
+ *
  * Reduced motion: no walking, popping, sparkles or rising words; parts fade in.
  */
+/** Registered backdrops: id → factory(stage, spec). Keep in step with BACKDROP_IDS in src/core/config.js. */
+const BACKDROPS = Object.freeze({ sisyphus: createSisyphusBackdrop });
+
 const WALK_SPEED = 2.2; // meters per second across the floor
 const WALK_CYCLE_SPEED = 1.35; // floor speed of janet-walk at timeScale 1
 const APPEAR_SECONDS = 0.42;
@@ -65,6 +79,9 @@ export class Narrator {
   #leaving = new Set();
   #viewKey = '';
   #raycaster = new THREE.Raycaster();
+  /** The current backdrop controller (or null) and the ones still shrinking away. */
+  backdrop = null;
+  #oldBackdrops = new Set();
 
   constructor(stage) {
     this.stage = stage;
@@ -106,6 +123,7 @@ export class Narrator {
   begin(script, hooks = {}) {
     clearTimeout(this.#hideTimer);
     if (this.session) this.session.dispose();
+    this.setBackdrop(script.backdrop);
     const session = new NarrationSession(this, script, hooks);
     this.session = session;
     this.canvas.addEventListener('click', this.#onClick);
@@ -121,8 +139,30 @@ export class Narrator {
     this.canvas.style.cursor = '';
     clearTimeout(this.#hideTimer);
     this.#hideTimer = setTimeout(() => {
-      if (!this.session) this.vanish();
+      if (!this.session) {
+        this.vanish();
+        this.setBackdrop(null);
+      }
     }, HIDE_DELAY_MS);
+  }
+
+  /** Shows the backdrop described by spec ({ id, ... }), keeps the current one if the id matches, or removes it (null). */
+  setBackdrop(spec) {
+    const id = spec?.id ?? null;
+    if (this.backdrop && this.backdrop.id === id) {
+      this.backdrop.setSpec(spec);
+      return;
+    }
+    if (this.backdrop) {
+      this.backdrop.leave();
+      this.#oldBackdrops.add(this.backdrop);
+      this.backdrop = null;
+    }
+    const factory = id ? BACKDROPS[id] : null;
+    if (id && !factory) console.error(`[narration] Unknown backdrop "${id}". Registered: ${Object.keys(BACKDROPS).join(', ')}.`);
+    if (!factory) return;
+    this.backdrop = factory(this.stage, spec);
+    this.world.add(this.backdrop.group);
   }
 
   /** Fades a text panel out and disposes it afterwards. */
@@ -132,14 +172,37 @@ export class Narrator {
 
   // ---- layout --------------------------------------------------------------------
 
-  /** Where Janet stands and where the text goes for a spot on `side` (0 left, 1 right). */
-  layout(side) {
+  /**
+   * Where Janet stands and where the text goes for a spot on `side` (0 left,
+   * 1 right), or, for a monologue part, in the centre with the text above her.
+   */
+  layout(side, { monologue = false } = {}) {
     const { stage } = this;
     const V = stage.viewRect;
     const cam = stage.layoutCamera();
     const wide = V.width / V.height >= 1.05;
     const pad = THREE.MathUtils.clamp(V.width * 0.03, 12, 32);
-    const screenX = wide ? (side === 0 ? V.left + V.width * 0.2 : V.right - V.width * 0.2) : V.left + V.width * (side === 0 ? 0.3 : 0.7);
+    const fontSize = wide ? THREE.MathUtils.clamp(V.height * 0.031, 17, 25) : THREE.MathUtils.clamp(V.width * 0.045, 15, 18);
+    const backdropTop = this.backdrop ? this.backdrop.place(V, cam, wide) : Infinity;
+
+    if (monologue) {
+      const centerX = V.left + V.width / 2;
+      const position = this.#placeOnFloor(centerX, (wide ? 0.5 : 0.36) * V.height, V, cam);
+      const headY = stage.projectToScreen(position.clone().setY(this.janet.height + 0.22), cam).y;
+      const half = Math.min(300, V.width / 2 - pad);
+      const region = {
+        x0: centerX - half,
+        x1: centerX + half,
+        y0: V.top + pad,
+        y1: Math.max(V.top + pad + 100, headY - TAIL.length - 6),
+        alignX: 'center',
+        alignY: 'end',
+      };
+      return { wide, position, region, fontSize, monologue: true };
+    }
+
+    let screenX = wide ? (side === 0 ? V.left + V.width * 0.2 : V.right - V.width * 0.2) : V.left + V.width * (side === 0 ? 0.3 : 0.7);
+    if (this.backdrop && !wide) screenX = V.left + V.width * (side === 0 ? 0.15 : 0.85); // room for the backdrop in the middle
     const position = this.#placeOnFloor(screenX, (wide ? 0.52 : 0.3) * V.height, V, cam);
     const headY = stage.projectToScreen(position.clone().setY(this.janet.height + 0.3), cam).y;
 
@@ -147,11 +210,12 @@ export class Narrator {
     if (wide) {
       const x0 = side === 0 ? V.left + V.width * 0.36 : V.left + pad;
       const x1 = side === 0 ? V.right - pad : V.right - V.width * 0.36;
-      region = { x0, x1, y0: V.top + pad, y1: V.bottom - pad, alignX: side === 0 ? 'start' : 'end', alignY: 'center', centerY: V.top + V.height * 0.44 };
+      const y1 = Math.max(V.top + pad + 140, Math.min(V.bottom - pad, backdropTop - pad));
+      const centerY = this.backdrop ? (V.top + pad + y1) / 2 : V.top + V.height * 0.44;
+      region = { x0, x1, y0: V.top + pad, y1, alignX: side === 0 ? 'start' : 'end', alignY: 'center', centerY };
     } else {
-      region = { x0: V.left + pad, x1: V.right - pad, y0: V.top + pad, y1: Math.max(V.top + pad + 120, headY - 14), alignX: 'center', alignY: 'end' };
+      region = { x0: V.left + pad, x1: V.right - pad, y0: V.top + pad, y1: Math.max(V.top + pad + 120, Math.min(headY - 14, backdropTop - 8)), alignX: 'center', alignY: 'end' };
     }
-    const fontSize = wide ? THREE.MathUtils.clamp(V.height * 0.031, 17, 25) : THREE.MathUtils.clamp(V.width * 0.045, 15, 18);
     return { wide, position, region, fontSize };
   }
 
@@ -328,7 +392,9 @@ export class Narrator {
       this.janet.update(dt);
     }
 
-    const spotTarget = this.session?.script.kind === 'janet' && this.presence !== 'hidden' ? 1 : 0;
+    const session = this.session;
+    const spotlit = session && (session.script.kind === 'janet' || session.script.parts[session.index]?.monologue);
+    const spotTarget = spotlit && this.presence !== 'hidden' ? 1 : 0;
     this.#spot += (spotTarget - this.#spot) * Math.min(1, dt * 4);
     this.spotlight.set(this.#spot, this.janet.root.position);
 
@@ -337,6 +403,14 @@ export class Narrator {
       if (panel.out >= 1) {
         panel.dispose();
         this.#leaving.delete(panel);
+      }
+    }
+    this.backdrop?.update(dt);
+    for (const old of this.#oldBackdrops) {
+      old.update(dt);
+      if (old.finished) {
+        old.dispose();
+        this.#oldBackdrops.delete(old);
       }
     }
     this.session?.update(dt);
@@ -413,7 +487,8 @@ export class NarrationSession {
     this.panel = null;
     const side = (this.startSide + i) % 2;
     this.n.side = side;
-    this.layout = this.n.layout(side);
+    this.layout = this.#layoutFor(i);
+    this.n.backdrop?.speak(false);
     this.hooks.onPart?.(i, this.count);
     const arrived = () => {
       if (this.active && this.index === i && this.phase === 'moving') this.#arrived();
@@ -464,7 +539,7 @@ export class NarrationSession {
   /** Re-fits the current part after the window or the uncovered area changed. */
   relayout() {
     if (!this.active || this.index < 0) return;
-    this.layout = this.n.layout(this.n.side);
+    this.layout = this.#layoutFor(this.index);
     if (this.n.presence === 'shown' || this.n.moving) this.n.retarget(this.layout.position);
     if (this.panel) {
       const time = this.panel.time;
@@ -475,6 +550,7 @@ export class NarrationSession {
   }
 
   dispose() {
+    if (this.active) this.n.backdrop?.speak(false);
     this.n.retire(this.panel);
     this.panel = null;
     this.phase = 'done';
@@ -497,13 +573,26 @@ export class NarrationSession {
   #present() {
     if (this.n.moving) this.n.finishMotion();
     this.phase = 'revealing';
-    this.panel = this.#buildPanel(this.script.parts[this.index], 0);
+    const part = this.script.parts[this.index];
+    this.panel = this.#buildPanel(part, 0);
     this.#sparkled = 0;
+    const backdrop = this.n.backdrop;
+    backdrop?.speak(backdrop.mentions(part));
+    if (part.monologue) {
+      // Speaking about herself: facing the viewer, a hand on her chest.
+      this.n.faceCamera(0);
+      this.n.janet.play('janet-self');
+      return;
+    }
     const janetX = this.n.janetOnScreen().x;
     const towardRight = this.panel.x + this.panel.width / 2 > janetX;
     this.n.faceCamera(towardRight ? 0.38 : -0.38);
     // Facing the camera, Janet's left arm points to screen right.
     this.n.janet.play(towardRight ? 'janet-present-l' : 'janet-present-r');
+  }
+
+  #layoutFor(i) {
+    return this.n.layout(this.n.side, { monologue: Boolean(this.script.parts[i]?.monologue) });
   }
 
   #shown() {
@@ -515,15 +604,16 @@ export class NarrationSession {
   #buildPanel(part, time) {
     const { region, fontSize } = this.layout;
     const V = this.n.stage.viewRect;
+    const kind = part.kind ?? this.script.kind;
     const layout = layoutPart(part, {
-      kind: this.script.kind,
-      label: this.script.label,
+      kind,
+      label: part.label ?? this.script.label,
       maxWidth: Math.min(660, region.x1 - region.x0),
       maxHeight: region.y1 - region.y0,
       fontSize,
     });
     const panel = new TextPanel(layout, {
-      kind: this.script.kind,
+      kind,
       pixelRatio: this.n.stage.renderer.getPixelRatio(),
       reducedMotion: this.n.reducedMotion,
     });
@@ -534,6 +624,11 @@ export class NarrationSession {
         ? Math.max(region.y0, region.y1 - panel.height)
         : THREE.MathUtils.clamp((region.centerY ?? V.top + V.height / 2) - panel.height / 2, region.y0, Math.max(region.y0, region.y1 - panel.height));
     panel.setPosition(x, y);
+    if (this.layout.monologue) {
+      // The tail points at Janet's head where she will stand.
+      const head = this.n.stage.projectToScreen(this.layout.position.clone().setY(this.n.janet.height * 0.9), this.n.stage.layoutCamera());
+      panel.setTail(head.x - x);
+    }
     panel.time = time;
     panel.update(0);
     panel.group.visible = !this.hidden;

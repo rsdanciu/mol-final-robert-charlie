@@ -10,8 +10,12 @@ import { isPlaceholder, PLACEHOLDER } from '../core/config.js';
  *    MAX_PART_WORDS words (MAX_QUOTE_WORDS for quotes, so a quotation stays in
  *    one piece unless it is very long). A longer sentence is cut into near-equal pieces,
  *    at a comma, semicolon, colon or dash when one is close to the cut.
- *  - A single newline stays a line break inside its part. An ellipsis (…)
- *    does not end a sentence.
+ *  - In analysis and janet text, a single newline (the authors' paragraph
+ *    break) also starts a new part; in a quote it stays a line break inside
+ *    its part. An ellipsis (…) does not end a sentence.
+ *  - A step's optional "monologue" ({ after, lines }) inserts Janet speaking
+ *    for herself: the part ending with the sentence "after" is closed there,
+ *    then each line becomes its own part (Janet centered, a speech bubble).
  * Formatting is the same as everywhere else: *italic*, **bold**, \* for a
  * literal asterisk (see src/core/format.js).
  *
@@ -36,7 +40,8 @@ const ITALIC_OFF = '\u0004';
 /**
  * @typedef {{ text: string, italic: boolean, bold: boolean }} Run
  * @typedef {{ runs: Run[] } | { br: true }} Token   a word (one or more styled runs) or a line break
- * @typedef {{ words: Token[], caption: Token[] | null, plain: string }} Part
+ * @typedef {{ words: Token[], caption: Token[] | null, plain: string, spoken: string }} Part
+ *   plain = words + caption (for screen readers); spoken = the words alone
  */
 
 /** Paragraphs of tokens, with the same markup rules as formatBlocks/formatInline. */
@@ -162,30 +167,76 @@ export function plainText(tokens) {
     .trim();
 }
 
+/** Splits a paragraph's tokens at its line breaks. */
+function splitLines(tokens) {
+  const lines = [[]];
+  for (const token of tokens) {
+    if (token.br) lines.push([]);
+    else lines.at(-1).push(token);
+  }
+  return lines.filter((line) => line.length);
+}
+
+/** Parts for a piece of text, following the rules above. */
+function partsOf(text, kind) {
+  const max = kind === 'quote' ? MAX_QUOTE_WORDS : MAX_PART_WORDS;
+  const paragraphs = parseRich(text);
+  const blocks = kind === 'quote' ? paragraphs : paragraphs.flatMap(splitLines);
+  return blocks.flatMap((p) => splitParagraph(p, max)).map((words) => ({ words, caption: null, plain: '' }));
+}
+
+/**
+ * Where a step's monologue goes: the index in its text right after the
+ * "after" sentence, or -1 when the monologue is missing or the sentence does
+ * not occur exactly once (npm run validate reports that).
+ */
+export function monologueCut(step) {
+  const m = step?.monologue;
+  const text = step?.type === 'quote' ? step?.text : step?.body;
+  if (!m || typeof m.after !== 'string' || !m.after.trim() || typeof text !== 'string') return -1;
+  const after = m.after.trim();
+  const at = text.indexOf(after);
+  if (at < 0 || text.indexOf(after, at + 1) >= 0) return -1;
+  return at + after.length;
+}
+
 /**
  * The script for a narrated step ("quote", "analysis" or "janet").
+ * Monologue parts carry `monologue: true` and their own kind/label ("janet").
  * @returns {{ kind: string, label: string, parts: Part[] }}
  */
 export function buildScript(step, { sourcesById, dev = false } = {}) {
   const kind = step.type;
-  const source = kind === 'quote' ? step.text : step.body;
-  const paragraphs = parseRich(isPlaceholder(source) ? PLACEHOLDER : source);
-  const max = kind === 'quote' ? MAX_QUOTE_WORDS : MAX_PART_WORDS;
-  const parts = paragraphs.flatMap((p) => splitParagraph(p, max)).map((words) => ({ words, caption: null, plain: '' }));
+  const raw = kind === 'quote' ? step.text : step.body;
+  const source = isPlaceholder(raw) ? PLACEHOLDER : raw;
+  const cut = source === raw ? monologueCut(step) : -1;
+  let parts;
+  if (cut >= 0) {
+    const lines = (step.monologue.lines ?? []).filter((line) => typeof line === 'string' && line.trim());
+    const spoken = lines.flatMap((line) =>
+      partsOf(line, 'janet').map((part) => ({ ...part, monologue: true, kind: 'janet', label: KIND_LABELS.janet })),
+    );
+    parts = [...partsOf(source.slice(0, cut), kind), ...spoken, ...partsOf(source.slice(cut), kind)];
+  } else {
+    parts = partsOf(source, kind);
+  }
   if (parts.length === 0) parts.push({ words: parseRich(PLACEHOLDER)[0], caption: null, plain: '' });
 
   if (kind === 'quote') {
+    const own = parts.filter((p) => !p.monologue);
     const verbatim = isVerbatimQuote(source);
     if (!verbatim) {
-      addMark(parts[0].words.find((t) => !t.br), '“', 'start');
-      addMark(parts.at(-1).words.findLast((t) => !t.br), '”', 'end');
+      addMark(own[0].words.find((t) => !t.br), '“', 'start');
+      addMark(own.at(-1).words.findLast((t) => !t.br), '”', 'end');
     }
-    parts.at(-1).caption = citation(step, sourcesById, dev, !verbatim);
+    own.at(-1).caption = citation(step, sourcesById, dev, !verbatim);
   }
   for (const part of parts) {
-    part.plain = plainText(part.words) + (part.caption ? ` ${plainText(part.caption)}` : '');
+    part.spoken = plainText(part.words);
+    part.plain = part.spoken + (part.caption ? ` ${plainText(part.caption)}` : '');
   }
-  return { kind, label: KIND_LABELS[kind] ?? kind, parts };
+  const backdrop = step.backdrop && typeof step.backdrop === 'object' ? { ...step.backdrop } : null;
+  return { kind, label: KIND_LABELS[kind] ?? kind, parts, backdrop };
 }
 
 function addMark(word, mark, where) {

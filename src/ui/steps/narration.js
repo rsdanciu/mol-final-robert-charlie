@@ -59,14 +59,19 @@ export function renderNarration(ctx) {
     nextLabel.textContent = index === script.parts.length - 1 && shownIndex === index ? 'Next step' : 'Continue';
   };
 
-  const session = getNarrator(stage).begin(script, {
+  const narrator = getNarrator(stage);
+  const session = narrator.begin(script, {
     onPart(i) {
       index = i;
       sync();
     },
     onShown(i) {
       shownIndex = i;
-      live.textContent = script.parts[i].plain;
+      const part = script.parts[i];
+      const backdrop = narrator.backdrop;
+      const speech = backdrop?.mentions(part) ? backdrop.speechText.trim() : '';
+      // The speech bubble lives in the aria-hidden label layer, so it is read here.
+      live.textContent = speech ? `${part.plain} ${backdrop.character.def.label}: ${speech}` : part.plain;
       sync();
     },
     onComplete: complete,

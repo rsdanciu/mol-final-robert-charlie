@@ -3,7 +3,7 @@
     "id": "intro",
     "order": 1,
     "type": "text",
-    "body": "This is my brother, Christopher Dann. He is currently in medical school and is hoping to go into trauma surgery. Similar to Sartre’s idea that Existentialism is a form of Humanism, as he states, “Our responsibility is greater than what we had supposed, for it concerns mankind as a whole” (7). He finds value in a responsibility that reaches beyond what directly impacts him."
+    "body": "Charlie’s brother, Christopher Dann. He is currently in medical school and is hoping to go into trauma surgery. He grew up Christian and still is, and the biblical idea of selflessness is the main motivation in his career choice. Similar to Sartre’s idea that Existentialism is a form of Humanism, he states, “Our responsibility is greater than what we had supposed, for it concerns mankind as a whole” (7). He finds value in a responsibility that reaches beyond what directly impacts him."
   },
   {
     "id": "segment-1-video",
@@ -12,7 +12,7 @@
     "file": "dann-interview-clip-02.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
     "id": "segment-1-quote-1",
@@ -43,7 +43,7 @@
     "file": "dann-interview-clip-04.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
     "id": "segment-2-quote",
@@ -66,7 +66,7 @@
     "file": "dann-interview-clip-06.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
     "id": "segment-3-quote",
@@ -89,7 +89,7 @@
     "file": "dann-interview-clip-08.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
     "id": "segment-4-quote",
@@ -112,7 +112,7 @@
     "file": "dann-interview-clip-10.mp4",
     "poster": "[PLACEHOLDER]",
     "captions": "[PLACEHOLDER]",
-    "mustWatch": true
+    "mustWatch": false
   },
   {
     "id": "segment-5-quote",
