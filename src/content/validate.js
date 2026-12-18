@@ -230,11 +230,12 @@ export function quizProblems(quiz) {
     else if (ids.has(q.id)) problems.push(`${name} repeats the id "${q.id}".`);
     ids.add(q?.id);
     if (!isText(q?.question)) problems.push(`${name} needs a "question" string.`);
-    if (!Array.isArray(q?.choices) || q.choices.length !== QUIZ_RULES.choices || !q.choices.every(isText)) {
-      problems.push(`${name} needs exactly ${QUIZ_RULES.choices} "choices" strings.`);
+    const count = Array.isArray(q?.choices) ? q.choices.length : 0;
+    if (count < QUIZ_RULES.minChoices || count > QUIZ_RULES.maxChoices || !q.choices.every(isText)) {
+      problems.push(`${name} needs ${QUIZ_RULES.minChoices} to ${QUIZ_RULES.maxChoices} "choices" strings.`);
     }
-    if (!Number.isInteger(q?.correctIndex) || q.correctIndex < 0 || q.correctIndex >= QUIZ_RULES.choices) {
-      problems.push(`${name} needs a "correctIndex" from 0 to ${QUIZ_RULES.choices - 1}.`);
+    if (!Number.isInteger(q?.correctIndex) || q.correctIndex < 0 || q.correctIndex >= Math.max(count, 1)) {
+      problems.push(`${name} needs a "correctIndex" from 0 to ${Math.max(count, 1) - 1} (0 = first choice).`);
     }
   });
   return problems;

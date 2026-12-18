@@ -97,7 +97,9 @@ export const VIDEO_RULES = Object.freeze({
 /** Shape of every public/json/quizzes/<moduleId>.json. The pass mark itself is "passScore" in each file. */
 export const QUIZ_RULES = Object.freeze({
   questions: 5,
-  choices: 4,
+  /** 2 to 4 choices per question (2 allows True/False questions, prompt 14). */
+  minChoices: 2,
+  maxChoices: 4,
 });
 
 /** localStorage key for saved progress. Bump the version suffix if the saved shape changes. */

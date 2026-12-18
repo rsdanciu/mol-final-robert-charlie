@@ -3,58 +3,58 @@
   "questions": [
     {
       "id": "question-1",
-      "question": "[PLACEHOLDER]",
+      "question": "What does Michael’s “fake Good Place” show about happiness?",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "Happiness comes from comfort and pleasure",
+        "People are happiest when someone else decides for them",
+        "You cannot assume what makes others happy. You must listen",
+        "Happiness cannot exist without suffering"
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "question-2",
-      "question": "[PLACEHOLDER]",
+      "question": "Christopher never gave up despite…",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "Losing his house",
+        "Getting in a car accident",
+        "Inferior athletic ability",
+        "Failing a math test"
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "question-3",
-      "question": "[PLACEHOLDER]",
+      "question": "If Christopher could relive his life and change one thing, what would it be?",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "Be nicer to himself",
+        "Choose  different career",
+        "Spend less time on athletics",
+        "Annoy his brother, Charlie, more"
       ],
       "correctIndex": 0
     },
     {
       "id": "question-4",
-      "question": "[PLACEHOLDER]",
+      "question": "What is the only thing that can thwart the everything bagel?",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "Cream cheese",
+        "Fear",
+        "Equality",
+        "Love"
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "question-5",
-      "question": "[PLACEHOLDER]",
+      "question": "Nietzsche’s idea of eternal recurrence asks whether you would",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "Want to be reborn as a different person",
+        "Want to change one moment of your past",
+        "Want to be judged for how you lived",
+        "Want to live your exact life again, infinite times"
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     }
   ]
 }

@@ -923,3 +923,95 @@ Of course, Robert. That error wasn't a bug in the fight. It was a caching mismat
 `CLAUDE.md` has decision 92 and a note in the deployment section, and this exchange is logged in `chatlogs.md`.
 
 Want me to commit and push this fix to main so it goes live?
+
+## Entry 14
+
+**Prompt received:** 2026-12-18 05:46:05 CST (UTC-06:00)
+
+### Prompt (verbatim)
+
+````text
+The purpose of this prompt is to add in the quiz question and finalize all aspects of the website.
+
+Please add in the text “Not Again!!” to the Sisyphus animation.
+Add in the following quiz questions:
+Module 1 Quiz:
+What does Michael’s “fake Good Place” show about happiness?
+Happiness comes from comfort and pleasure
+People are happiest when someone else decides for them
+You cannot assume what makes others happy. You must listen (C)
+Happiness cannot exist without suffering
+Christopher never gave up despite…
+Losing his house
+Getting in a car accident
+Inferior athletic ability (c)
+Failing a math test
+If Christopher could relive his life and change one thing, what would it be?
+Be nicer to himself (c)
+Choose  different career
+Spend less time on athletics
+Annoy his brother, Charlie, more
+What is the only thing that can thwart the everything bagel?
+Cream cheese
+Fear
+Equality
+Love (c)
+Nietzsche’s idea of eternal recurrence asks whether you would
+Want to be reborn as a different person
+Want to change one moment of your past
+Want to be judged for how you lived
+Want to live your exact life again, infinite times (c)
+
+Module 2 Quiz:
+What items does Rodica mention got rationed in communist Romania?
+Battaries
+Milk and produce
+Fruits and vegetables
+B and C (c)
+What does Sartre say is a benefit to having communities?
+“freedom is willed in community” (c)
+“I hate communities and they shouldn’t exist
+“Community is the center of an existentialist point of view”
+None of the above
+What does West say is the key to maintaining “the possibility of overcoming oppression stays alive”
+Hope (c)
+Love
+Emotion
+Culture
+True or False: “there is always a possibility for the coward to give up cowardice and for the hero to stop being a hero”
+True (c)
+False
+
+According to de Beauvior, if stagnation is forced on a person rather than chosen, it is…
+A moral fault
+A form of freedom
+Oppression (c)
+A path to happiness
+````
+
+**Response given:** 2026-12-18 05:48:06 CST (UTC-06:00)
+
+### Response (verbatim)
+
+Of course, Robert. Both quizzes and Sisyphus's line are in and tested locally. Nothing is committed or pushed.
+
+**Sisyphus:** his speech bubble now says "Not Again!!" in all three Question 2 steps. It appears on the parts that mention him, and screen readers hear it too.
+
+**Quizzes**
+- All 10 questions and their choices were built from your prompt by script and checked as exact copies (49 strings).
+- The correct answer for each question is the choice you marked (c). The mark itself is removed from the choice text, since leaving it would give the answer away.
+- The pass mark stays 4 of 5.
+- Your Module 2 True/False question has two choices, so quizzes now allow 2 to 4 choices per question. The letters still run A, B, C, D in order, so "B and C" points to the right answers.
+
+**Testing**
+- `npm run validate`: 0 errors, 0 warnings. Validation also rejects a question with 1 or 5 choices, and an answer index past the last choice.
+- In the browser, your answers score 5/5 on both quizzes, and wrong answers fail and reset.
+- The True/False question shows only True and False, the bubble says "Not Again!!", and there are no console errors.
+
+**To finish the site, three things still need your text** (visitors see `[PLACEHOLDER]` there):
+1. Module 3's conclusion (`public/json/modules/module-3.json`, step `conclusion`).
+2. The completion screen's title and text, shown after the last module (`completionTitle` and `completionBody` in `public/json/site.json`).
+
+Video posters and captions are also still `[PLACEHOLDER]`, but visitors never see those. Without a poster, each video shows its first frame, and without captions there's just no subtitle track. Send any of these and I'll place them exactly as written.
+
+`CLAUDE.md` is updated, including design decisions 93–94, and this exchange is logged in `chatlogs.md`.

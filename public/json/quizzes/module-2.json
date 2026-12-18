@@ -3,58 +3,56 @@
   "questions": [
     {
       "id": "question-1",
-      "question": "[PLACEHOLDER]",
+      "question": "What items does Rodica mention got rationed in communist Romania?",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "Battaries",
+        "Milk and produce",
+        "Fruits and vegetables",
+        "B and C"
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "question-2",
-      "question": "[PLACEHOLDER]",
+      "question": "What does Sartre say is a benefit to having communities?",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "“freedom is willed in community”",
+        "“I hate communities and they shouldn’t exist",
+        "“Community is the center of an existentialist point of view”",
+        "None of the above"
       ],
       "correctIndex": 0
     },
     {
       "id": "question-3",
-      "question": "[PLACEHOLDER]",
+      "question": "What does West say is the key to maintaining “the possibility of overcoming oppression stays alive”",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "Hope",
+        "Love",
+        "Emotion",
+        "Culture"
       ],
       "correctIndex": 0
     },
     {
       "id": "question-4",
-      "question": "[PLACEHOLDER]",
+      "question": "True or False: “there is always a possibility for the coward to give up cowardice and for the hero to stop being a hero”",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "True",
+        "False"
       ],
       "correctIndex": 0
     },
     {
       "id": "question-5",
-      "question": "[PLACEHOLDER]",
+      "question": "According to de Beauvior, if stagnation is forced on a person rather than chosen, it is…",
       "choices": [
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]",
-        "[PLACEHOLDER]"
+        "A moral fault",
+        "A form of freedom",
+        "Oppression",
+        "A path to happiness"
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     }
   ]
 }
